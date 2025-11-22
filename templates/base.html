@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Axion Store{% endblock %}</title>
+
+    <!-- Prevenir flash de tema -->
+    <script>
+        (function() {
+            var theme = localStorage.getItem('axion-theme');
+            function applyDark() {
+                document.documentElement.classList.add('dark-mode');
+                document.documentElement.style.backgroundColor = '#0F1217';
+            }
+            function applyLight() {
+                document.documentElement.classList.remove('dark-mode');
+                document.documentElement.style.backgroundColor = '';
+            }
+
+            // If user has not set a theme, default to system preference
+            if (!theme) {
+                try { localStorage.setItem('axion-theme', 'system'); } catch (e) {}
+                theme = 'system';
+            }
+
+            if (theme === 'dark') {
+                applyDark();
+            } else if (theme === 'light') {
+                applyLight();
+            } else if (theme === 'system') {
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (prefersDark) applyDark(); else applyLight();
+            }
+        })();
+    </script>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- CSS BASE -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- CSS CONDICIONAL: Desktop o Mobile -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/desktop.css') }}" media="(min-width: 992px)">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css') }}" media="(max-width: 991px)">
+
+    <!-- CSS EXTRAS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/extras.css') }}">
+
+    <!-- CSS NUEVOS (REDISEÑO) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/navbar-advanced.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/floating-cart.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile-bottom-bar.css') }}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- ============================================================
+         NAVBAR AVANZADO (DESKTOP)
+         ============================================================ -->
+    {% if session.get('user_id') %}
+    <nav class="navbar-advanced d-none d-lg-flex">
+        <div class="container-fluid">
+            <!-- Logo -->
+            <a href="{{ url_for('home') }}" class="navbar-logo">
+                <img src="{{ url_for('static', filename='Marca/logo.png') }}" alt="Axion Store">
+            </a>
+
+            <!-- Búsqueda Expandible -->
+            <div class="search-wrapper">
+                <div class="search-bar" id="searchBar">
+                    <i class="fas fa-search"></i>
+                    <input type="text"
+                           placeholder="Buscar productos..."
+                           id="searchInput"
+                           autocomplete="off">
+                    <button class="search-settings-btn" id="searchSettingsBtn">
+                        <i class="fas fa-sliders-h"></i>
+                    </button>
+                </div>
+
+                <!-- Dropdown de búsqueda avanzada -->
+                <div class="search-dropdown" id="searchDropdown" style="display: none;">
+                    <!-- Categorías horizontales -->
+                    <div class="search-categories">
+                        <button class="cat-scroll-btn prev" id="catPrev">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <div class="categories-track" id="categoriesTrack">
+                            <a href="#" class="category-chip active" data-cat="all">
+                                <i class="fas fa-th"></i> Todas
+                            </a>
+                            {% for cat in categorias_todas %}
+                            <a href="#" class="category-chip" data-cat="{{ cat.ID_Categoria }}">
+                                <i class="{{ cat.icono }}"></i> {{ cat.nombre }}
+                            </a>
+                            {% endfor %}
+                        </div>
+                        <button class="cat-scroll-btn next" id="catNext">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- Filtros avanzados -->
+                    <div class="search-filters" id="searchFilters" style="display: none;">
+                        <h6><i class="fas fa-filter"></i> Filtros Avanzados</h6>
+                        <div class="filter-group">
+                            <label><input type="radio" name="sort" value="nombre" checked> Nombre (A-Z)</label>
+                            <label><input type="radio" name="sort" value="precio_asc"> Precio (Menor a Mayor)</label>
+                            <label><input type="radio" name="sort" value="precio_desc"> Precio (Mayor a Menor)</label>
+                            <label><input type="radio" name="sort" value="disponibilidad"> Disponibilidad</label>
+                        </div>
+                        <button class="btn btn-primary w-100 mt-2" id="applyFilters">
+                            <i class="fas fa-check"></i> Aplicar Filtros
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Perfil Desplegable (Desktop) -->
+            <div class="navbar-profile">
+                <div class="dropdown">
+                    <button class="profile-btn" data-bs-toggle="dropdown">
+                        <span>{{ session['user_name'] }}</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+
+                    <ul class="dropdown-menu dropdown-menu-end profile-dropdown">
+                        <li class="profile-header">
+                            <div class="profile-pic-wrapper">
+                                <img src="{{ url_for('static', filename='img/default-avatar.png') }}"
+                                     class="profile-pic-large">
+                                <a href="{{ url_for('editar_perfil') }}" class="edit-profile-pic">
+                                    <i class="fas fa-pen"></i>
+                                </a>
+                            </div>
+                            <h6>{{ session['user_name'] }}</h6>
+                            <small class="text-muted">{{ session['user_email'] }}</small>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+
+                        <li><a class="dropdown-item" href="{{ url_for('perfil') }}">
+                            <i class="fas fa-user"></i> Mi Perfil
+                        </a></li>
+
+                        <li><a class="dropdown-item" href="{{ url_for('wallet') }}">
+                            <i class="fas fa-wallet"></i> Mi Wallet
+                        </a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('historial') }}">
+                            <i class="fas fa-receipt"></i> Mis Pedidos
+                        </a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('wishlist') }}">
+                            <i class="fas fa-heart"></i> Mi Wishlist
+                            {% if wishlist_count > 0 %}
+                            <span class="badge bg-danger ms-2">{{ wishlist_count }}</span>
+                            {% endif %}
+                        </a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('cart') }}">
+                            <i class="fas fa-shopping-cart"></i> Mi Carrito
+                            {% if cart_count > 0 %}
+                            <span class="badge bg-primary ms-2">{{ cart_count }}</span>
+                            {% endif %}
+                        </a></li>
+
+                        {% if session.get('is_admin') %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-primary" href="{{ url_for('admin_dashboard') }}">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard Admin
+                        </a></li>
+                        {% endif %}
+
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}">
+                            <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                        </a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Barra de Categorías Top (Desktop) -->
+    <div class="categories-bar d-none d-lg-flex">
+        <div class="container-fluid">
+            {% for cat in top_categorias_bar %}
+            <a href="{{ url_for('search_results', categoria=cat.ID_Categoria) }}" class="category-link">
+                <i class="{{ cat.icono }}"></i> {{ cat.nombre }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Overlay oscuro búsqueda (Desktop) -->
+    <div class="search-overlay" id="searchOverlay" style="display: none;"></div>
+
+    {% else %}
+    <!-- Navbar simple para no logueados -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <img src="{{ url_for('static', filename='Marca/logo.png') }}" alt="Axion Store" class="navbar-logo">
+            </a>
+            <div class="ms-auto">
+                <a href="{{ url_for('login') }}" class="btn btn-outline-light me-2">
+                    <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                </a>
+                <a href="{{ url_for('register') }}" class="btn btn-light">
+                    <i class="fas fa-user-plus"></i> Registrarse
+                </a>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <!-- ============================================================
+         NAVBAR MÓVIL (AZUL COMO PC)
+         ============================================================ -->
+    {% if session.get('user_id') %}
+    <nav class="navbar-mobile d-lg-none">
+        <div class="container-fluid d-flex align-items-center justify-content-between">
+            <a href="{{ url_for('home') }}" class="navbar-logo-mobile">
+                <img src="{{ url_for('static', filename='Marca/logo.png') }}" alt="Axion Store">
+            </a>
+
+            {% if session.get('is_admin') %}
+            <div class="d-flex align-items-center gap-2">
+                <!-- Botón Dashboard Admin con icono de dashboard -->
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm btn-outline-light" title="Dashboard Admin">
+                    <i class="fas fa-tachometer-alt"></i>
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </nav>
+    {% endif %}
+
+    <!-- ============================================================
+         MENSAJES FLASH
+         ============================================================ -->
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- ============================================================
+         CONTENIDO PRINCIPAL
+         ============================================================ -->
+    <main class="site-main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ============================================================
+         CARRITO FLOTANTE
+         ============================================================ -->
+    {% if show_floating_cart %}
+    <div class="floating-cart" id="floatingCart">
+        <a href="{{ url_for('cart') }}" class="floating-cart-btn">
+            <i class="fas fa-shopping-cart"></i>
+            <span class="cart-badge" id="floatingCartCount" style="{% if not cart_count or cart_count == 0 %}display:none;{% endif %}">
+                {{ cart_count or 0 }}
+            </span>
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- ============================================================
+         BARRA INFERIOR MÓVIL (4 BOTONES - INICIO AGREGADO)
+         ============================================================ -->
+    {% if session.get('user_id') %}
+    <div class="mobile-bottom-bar d-lg-none" id="mobileBottomBar">
+        <button class="mobile-nav-btn" data-action="home" onclick="window.location.href='{{ url_for('home') }}'">
+            <i class="fas fa-home"></i>
+            <span>Inicio</span>
+        </button>
+        <button class="mobile-nav-btn" data-action="search">
+            <i class="fas fa-search"></i>
+            <span>Buscar</span>
+        </button>
+        <button class="mobile-nav-btn" data-action="wishlist">
+            <i class="fas fa-heart"></i>
+            <span>Favoritos</span>
+            {% if wishlist_count > 0 %}
+            <span class="mobile-badge">{{ wishlist_count }}</span>
+            {% endif %}
+        </button>
+        <button class="mobile-nav-btn" data-action="profile">
+            <i class="fas fa-user"></i>
+            <span>Perfil</span>
+        </button>
+    </div>
+
+    <!-- ============================================================
+         OVERLAY MÓVIL - PERFIL (SIN CÍRCULO DUPLICADO)
+         ============================================================ -->
+    <div class="mobile-profile-overlay" id="mobileProfileOverlay" style="display: none;">
+        <div class="mobile-profile-content">
+            <button class="close-overlay" onclick="closeMobileProfile()">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <div class="profile-header-mobile">
+                <div class="profile-avatar-large">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h5 class="mt-2 mb-0">{{ session['user_name'] }}</h5>
+                <small class="text-muted">{{ session['user_email'] }}</small>
+            </div>
+
+            <nav class="mobile-profile-nav">
+                <a href="{{ url_for('perfil') }}">
+                    <i class="fas fa-user"></i>
+                    <span>Mi Perfil</span>
+                </a>
+
+                <a href="{{ url_for('wallet') }}">
+                    <i class="fas fa-wallet"></i>
+                    <span>Mi Wallet</span>
+                </a>
+
+                <a href="{{ url_for('historial') }}">
+                    <i class="fas fa-receipt"></i>
+                    <span>Mis Pedidos</span>
+                </a>
+
+                <a href="{{ url_for('wishlist') }}">
+                    <i class="fas fa-heart"></i>
+                    <span>Mi Wishlist</span>
+                    {% if wishlist_count > 0 %}
+                    <span class="badge bg-danger ms-auto">{{ wishlist_count }}</span>
+                    {% endif %}
+                </a>
+
+                <a href="{{ url_for('cart') }}">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Mi Carrito</span>
+                    {% if cart_count > 0 %}
+                    <span class="badge bg-primary ms-auto">{{ cart_count }}</span>
+                    {% endif %}
+                </a>
+
+                {% if session.get('is_admin') %}
+                <hr class="my-2">
+                <a href="{{ url_for('admin_dashboard') }}" class="text-primary">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard Admin</span>
+                </a>
+                {% endif %}
+
+                <hr class="my-2">
+                <a href="{{ url_for('logout') }}" class="text-danger">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Cerrar Sesión</span>
+                </a>
+            </nav>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         OVERLAY MÓVIL - BÚSQUEDA
+         ============================================================ -->
+    <div class="mobile-search-overlay" id="mobileSearchOverlay" style="display: none;">
+        <div class="mobile-search-content">
+            <button class="close-overlay" onclick="closeMobileSearch()">
+                <i class="fas fa-times"></i>
+            </button>
+            <h5 class="mb-3"><i class="fas fa-search"></i> Buscar Productos</h5>
+
+            <div class="search-bar-mobile">
+                <input type="text" placeholder="¿Qué estás buscando?" id="mobileSearchInput" autocomplete="off">
+                <button class="search-settings-btn-mobile" id="mobileSearchSettingsBtn">
+                    <i class="fas fa-sliders-h"></i>
+                </button>
+            </div>
+
+            <!-- Categorías móvil -->
+            <div class="search-categories-mobile mt-3">
+                <h6 class="text-muted mb-2">Categorías</h6>
+                <div class="categories-grid">
+                    <a href="#" class="category-chip-mobile active" data-cat="all">
+                        <i class="fas fa-th"></i> Todas
+                    </a>
+                    {% for cat in categorias_todas %}
+                    <a href="#" class="category-chip-mobile" data-cat="{{ cat.ID_Categoria }}">
+                        <i class="{{ cat.icono }}"></i> {{ cat.nombre }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Filtros móvil -->
+            <div class="search-filters-mobile mt-3" id="mobileSearchFilters" style="display: none;">
+                <h6 class="text-muted mb-2">Ordenar por</h6>
+                <div class="filter-group">
+                    <label><input type="radio" name="sort_mobile" value="nombre" checked> Nombre (A-Z)</label>
+                    <label><input type="radio" name="sort_mobile" value="precio_asc"> Precio Menor</label>
+                    <label><input type="radio" name="sort_mobile" value="precio_desc"> Precio Mayor</label>
+                    <label><input type="radio" name="sort_mobile" value="disponibilidad"> Disponibilidad</label>
+                </div>
+            </div>
+
+            <button class="btn btn-primary w-100 mt-3" id="applyFiltersMobile">
+                <i class="fas fa-search"></i> Buscar
+            </button>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ============================================================
+         FOOTER
+         ============================================================ -->
+    <footer class="text-center">
+        <div class="container">
+            <p class="mb-0">&copy; 2025 Axion Store. Dando lo mejor a nuestros clientes.</p>
+            <p class="mb-0"><small>Desarrollado con Flask & Bootstrap</small></p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/password-toggle.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/cart-feedback.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/wishlist.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/skeletons.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/search-advanced.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/mobile-bottom-bar.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/floating-cart.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/home-sections.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/action-history.js') }}"></script>
+
+    <!-- Control de tema y funciones auxiliares -->
+    <script>
+    function closeMobileProfile() {
+        document.getElementById('mobileProfileOverlay').style.display = 'none';
+    }
+
+    function closeMobileSearch() {
+        document.getElementById('mobileSearchOverlay').style.display = 'none';
+    }
+
+    window.setAxionTheme = function(theme) {
+        try {
+            if (theme === 'dark') {
+                document.documentElement.classList.add('dark-mode');
+                document.body.classList.add('dark-mode');
+                localStorage.setItem('axion-theme', 'dark');
+            } else if (theme === 'light') {
+                document.documentElement.classList.remove('dark-mode');
+                document.body.classList.remove('dark-mode');
+                localStorage.setItem('axion-theme', 'light');
+            } else if (theme === 'system') {
+                localStorage.setItem('axion-theme', 'system');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (prefersDark) {
+                    document.documentElement.classList.add('dark-mode');
+                    document.body.classList.add('dark-mode');
+                } else {
+                    document.documentElement.classList.remove('dark-mode');
+                    document.body.classList.remove('dark-mode');
+                }
+            }
+        } catch (e) {
+            console.error('Error aplicando tema', e);
+        }
+    };
+
+    if (window.matchMedia) {
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+            var t = localStorage.getItem('axion-theme');
+            if (t === 'system') {
+                if (e.matches) {
+                    document.documentElement.classList.add('dark-mode');
+                    document.body.classList.add('dark-mode');
+                } else {
+                    document.documentElement.classList.remove('dark-mode');
+                    document.body.classList.remove('dark-mode');
+                }
+            }
+        });
+    }
+
+    document.addEventListener('cart-updated', function(e) {
+        if (e.detail && e.detail.cart_count !== undefined) {
+            var floatingCount = document.getElementById('floatingCartCount');
+            if (floatingCount) {
+                floatingCount.textContent = e.detail.cart_count;
+                floatingCount.style.display = e.detail.cart_count > 0 ? 'flex' : 'none';
+            }
+        }
+    });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

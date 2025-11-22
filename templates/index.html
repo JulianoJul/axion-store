@@ -1,0 +1,516 @@
+{% extends "base.html" %}
+
+{% block title %}Axion Store - Bienvenido{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ============================================================
+     *  HERO SECTION CON CARRUSEL
+     *  ============================================================ */
+    .welcome-section {
+        position: relative;
+        min-height: 70vh;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        padding: 2rem 0;
+    }
+
+    .background-carousel {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        overflow: hidden;
+    }
+
+    .background-slide {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        transition: opacity 1s ease-in-out;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+
+    .background-slide.active {
+        opacity: 0.6;
+    }
+
+    .welcome-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, rgba(26, 26, 46, 0.6) 0%, rgba(39, 68, 114, 0.6) 100%);
+        z-index: 1;
+    }
+
+    .welcome-content {
+        position: relative;
+        z-index: 2;
+        color: white;
+    }
+
+    .welcome-title {
+        color: white !important;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+
+.axion-store-title {
+    color: #fff !important;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-shadow:
+        0 0 10px rgba(255, 255, 255, 0.8),
+        0 0 20px rgba(255, 255, 255, 0.6),
+        0 0 30px rgba(255, 255, 255, 0.4),
+        0 0 40px rgba(255, 255, 255, 0.2);
+    animation: glide-glow 3s ease-in-out infinite alternate;
+}
+
+@keyframes glide-glow {
+    0% {
+        text-shadow:
+            0 0 10px rgba(255, 255, 255, 0.8),
+            0 0 20px rgba(255, 255, 255, 0.6),
+            0 0 30px rgba(255, 255, 255, 0.4);
+    }
+    100% {
+        text-shadow:
+            0 0 15px rgba(255, 255, 255, 1),
+            0 0 30px rgba(255, 255, 255, 0.8),
+            0 0 45px rgba(255, 255, 255, 0.6),
+            0 0 60px rgba(255, 255, 255, 0.4);
+    }
+}
+
+    .welcome-section p {
+        color: rgba(255, 255, 255, 0.95) !important;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+    }
+
+    .btn-invitado, .btn-register {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    /* ============================================================
+     *  SECCIONES INFOGRÁFICAS
+     *  ============================================================ */
+    .info-section {
+        padding: 5rem 0;
+    }
+
+    .info-section:nth-child(even) {
+        background: var(--color-bg);
+    }
+
+    .info-section:nth-child(odd) {
+        background: var(--color-card);
+    }
+
+    .info-content {
+        display: flex;
+        align-items: center;
+        gap: 3rem;
+    }
+
+    .info-content.reverse {
+        flex-direction: row-reverse;
+    }
+
+    .info-text {
+        flex: 1;
+    }
+
+    .info-text h2 {
+        font-size: 2.25rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: var(--color-text);
+    }
+
+    .info-text p {
+        font-size: 1.1rem;
+        line-height: 1.8;
+        color: var(--color-text-sec);
+        margin-bottom: 1rem;
+    }
+
+    .info-text .highlight {
+        color: var(--color-primary);
+        font-weight: 600;
+    }
+
+    .dark-mode .info-text .highlight {
+        color: var(--color-accent);
+    }
+
+    .info-image {
+        flex: 1;
+        text-align: center;
+    }
+
+    .info-image img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        transition: transform 0.3s ease;
+    }
+
+    .info-image img:hover {
+        transform: scale(1.02);
+    }
+
+    /* ============================================================
+     *  SECCIÓN QUIÉNES SOMOS
+     *  ============================================================ */
+    .team-section {
+        padding: 5rem 0;
+        background: linear-gradient(135deg, var(--color-primary) 0%, #2d4a6f 100%);
+        color: white;
+    }
+
+    .team-section h2 {
+        color: white !important;
+        text-align: center;
+        font-size: 2.5rem;
+        margin-bottom: 3rem;
+    }
+
+    .team-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .team-member {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 16px;
+        padding: 2rem;
+        text-align: center;
+        transition: transform 0.3s ease, background 0.3s ease;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .team-member:hover {
+        transform: translateY(-8px);
+        background: rgba(255, 255, 255, 0.15);
+    }
+
+    .team-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        font-size: 2rem;
+    }
+
+    .team-member h4 {
+        color: white;
+        font-size: 1.25rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .team-member .role {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .team-member .role-badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        margin-top: 0.75rem;
+        color: white;
+    }
+
+    /* ============================================================
+     *  RESPONSIVE
+     *  ============================================================ */
+    @media (max-width: 768px) {
+        .welcome-section {
+            min-height: 60vh;
+        }
+
+        .info-content,
+        .info-content.reverse {
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .info-text h2 {
+            font-size: 1.75rem;
+        }
+
+        .info-text p {
+            font-size: 1rem;
+        }
+
+        .info-section {
+            padding: 3rem 0;
+        }
+
+        .team-section h2 {
+            font-size: 1.75rem;
+        }
+
+        .team-grid {
+            grid-template-columns: 1fr;
+            padding: 0 1rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ============================================================
+     HERO SECTION CON CARRUSEL
+     ============================================================ -->
+<div class="welcome-section">
+    <!-- Carrusel de fondo -->
+    <div class="background-carousel" id="bgCarousel">
+        <div class="background-slide active" style="background-image: url('{{ url_for('static', filename='img/bg1.webp') }}');"></div>
+        <div class="background-slide" style="background-image: url('{{ url_for('static', filename='img/bg2.webp') }}');"></div>
+        <div class="background-slide" style="background-image: url('{{ url_for('static', filename='img/bg3.webp') }}');"></div>
+    </div>
+
+    <div class="welcome-overlay"></div>
+
+    <div class="container welcome-content">
+        <div class="row align-items-center">
+            <div class="col-lg-12 text-center">
+                <h1 class="display-5 fw-bold mb-2 welcome-title">
+    Te damos la bienvenida a
+</h1>
+<h2 class="display-1 fw-bold mb-4 axion-store-title">
+    AXION STORE
+</h2>
+                <p class="lead mb-4">La mejor tienda de tecnología. Encuentra los productos más innovadores al mejor precio.</p>
+                <p class="fs-5 mb-5">¡Regístrate ahora mismo y disfruta de ofertas exclusivas!</p>
+
+                <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
+                    <a href="{{ url_for('home') }}" class="btn btn-dark btn-lg px-5 btn-invitado">
+                        <i class="fas fa-door-open"></i> Explorar
+                    </a>
+                    <a href="{{ url_for('register') }}" class="btn btn-outline-light btn-lg px-5 btn-register">
+                        <i class="fas fa-user-plus"></i> Registrarse
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     SECCIÓN 1: TECNOLOGÍA DE VANGUARDIA
+     ============================================================ -->
+<section class="info-section">
+    <div class="container">
+        <div class="info-content">
+            <div class="info-text">
+                <h2><i class="fas fa-microchip me-2"></i>Tecnología de Vanguardia</h2>
+                <p>
+                    En <span class="highlight">Axion Store</span> nos apasiona la tecnología y entendemos que cada dispositivo
+                    que eliges es una extensión de tu vida digital. Por eso, seleccionamos cuidadosamente cada producto
+                    de nuestro catálogo, asegurándonos de ofrecerte solo lo mejor del mercado.
+                </p>
+                <p>
+                    Desde los procesadores más potentes hasta los periféricos más ergonómicos, trabajamos directamente
+                    con los fabricantes líderes de la industria para garantizar <span class="highlight">autenticidad,
+                    garantía oficial y precios competitivos</span>. Nuestro equipo de expertos evalúa constantemente
+                    las últimas tendencias para mantenerte siempre un paso adelante.
+                </p>
+                <p>
+                    Ya sea que busques armar tu PC gaming definitiva, actualizar tu estación de trabajo profesional
+                    o encontrar el regalo tecnológico perfecto, en Axion Store encontrarás exactamente lo que necesitas.
+                </p>
+            </div>
+            <div class="info-image">
+                <img src="{{ url_for('static', filename='img/RTX4090.png') }}" alt="Tecnología de vanguardia"
+                     onerror="this.src='{{ url_for('static', filename='img/placeholder.svg') }}'">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     SECCIÓN 2: EXPERIENCIA DE COMPRA
+     ============================================================ -->
+<section class="info-section">
+    <div class="container">
+        <div class="info-content reverse">
+            <div class="info-text">
+                <h2><i class="fas fa-shopping-cart me-2"></i>Experiencia de Compra Única</h2>
+                <p>
+                    Hemos diseñado cada aspecto de nuestra plataforma pensando en ti. Desde el momento en que
+                    llegas a nuestra tienda hasta que recibes tu pedido, cada paso está optimizado para brindarte
+                    una <span class="highlight">experiencia fluida, segura y satisfactoria</span>.
+                </p>
+                <p>
+                    Nuestro sistema de <span class="highlight">Wallet integrado</span> te permite gestionar tu saldo
+                    de forma fácil y segura, realizar compras instantáneas sin complicaciones y mantener un control
+                    total de tus transacciones. Además, con nuestro historial detallado, siempre sabrás exactamente
+                    en qué has invertido.
+                </p>
+                <p>
+                    Añade productos a tu lista de deseos, recibe recomendaciones personalizadas basadas en tus
+                    intereses y disfruta de un proceso de checkout simplificado que te ahorra tiempo valioso.
+                    En Axion Store, comprar tecnología es tan emocionante como usarla.
+                </p>
+            </div>
+            <div class="info-image">
+                <img src="{{ url_for('static', filename='img/MonitorXiaomiG34.png') }}" alt="Experiencia de compra"
+                     onerror="this.src='{{ url_for('static', filename='img/placeholder.svg') }}'">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     SECCIÓN 3: SOPORTE Y COMUNIDAD
+     ============================================================ -->
+<section class="info-section">
+    <div class="container">
+        <div class="info-content">
+            <div class="info-text">
+                <h2><i class="fas fa-headset me-2"></i>Soporte y Comunidad</h2>
+                <p>
+                    Creemos que una gran tienda no termina en la venta. En <span class="highlight">Axion Store</span>,
+                    construimos relaciones duraderas con nuestros clientes a través de un soporte excepcional
+                    y una comunidad apasionada por la tecnología.
+                </p>
+                <p>
+                    Nuestro equipo de soporte está disponible para ayudarte con cualquier consulta, desde
+                    recomendaciones de productos hasta asistencia técnica post-venta. Valoramos cada pregunta
+                    porque sabemos que elegir el producto correcto puede marcar la diferencia en tu experiencia.
+                </p>
+                <p>
+                    Únete a miles de clientes satisfechos que ya confían en nosotros para sus necesidades
+                    tecnológicas. Con <span class="highlight">envíos rápidos, garantía en todos nuestros productos
+                    y un compromiso inquebrantable con la calidad</span>, Axion Store es más que una tienda:
+                    es tu aliado tecnológico.
+                </p>
+            </div>
+            <div class="info-image">
+                <img src="{{ url_for('static', filename='img/1763952852_71OWtcxKgvL.jpg') }}" alt="Soporte y comunidad"
+                     onerror="this.src='{{ url_for('static', filename='img/placeholder.svg') }}'">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     SECCIÓN: QUIÉNES SOMOS
+     ============================================================ -->
+<section class="team-section">
+    <div class="container">
+        <h2><i class="fas fa-users me-2"></i>Quiénes Somos</h2>
+
+        <div class="team-grid">
+            <!-- Leonardo Escobar -->
+            <div class="team-member">
+                <div class="team-avatar">
+                    <i class="fas fa-code"></i>
+                </div>
+                <h4>Leonardo Escobar</h4>
+                <p class="role">
+                    Desarrollador Full Stack con enfoque en Front End. Responsable de la experiencia visual
+                    e interactiva de la plataforma, asegurando interfaces intuitivas y atractivas.
+                </p>
+                <span class="role-badge">Full Stack · Front End</span>
+            </div>
+
+            <!-- Juan Moya -->
+            <div class="team-member">
+                <div class="team-avatar">
+                    <i class="fas fa-tachometer-alt"></i>
+                </div>
+                <h4>Juan Moya</h4>
+                <p class="role">
+                    Desarrollador Full Stack especializado en optimización. Encargado de garantizar
+                    el máximo rendimiento y eficiencia en todas las áreas del sistema.
+                </p>
+                <span class="role-badge">Full Stack · Optimización</span>
+            </div>
+
+            <!-- Juliano Cardona -->
+            <div class="team-member">
+                <div class="team-avatar">
+                    <i class="fas fa-server"></i>
+                </div>
+                <h4>Juliano Cardona</h4>
+                <p class="role">
+                    Desarrollador Web enfocado en Backend y Deploy. Arquitecto de la infraestructura
+                    del servidor y responsable del despliegue y mantenimiento de la aplicación.
+                </p>
+                <span class="role-badge">Backend · Deploy</span>
+            </div>
+
+            <!-- Jonas Ojeda -->
+            <div class="team-member">
+                <div class="team-avatar">
+                    <i class="fas fa-hands-helping"></i>
+                </div>
+                <h4>Jonas Ojeda</h4>
+                <p class="role">
+                    Colaborador integral del proyecto. Contribuyó en áreas fundamentales,
+                    incluyendo documentación, pruebas de usuario y coordinación del equipo.
+                </p>
+                <span class="role-badge">Colaborador · Soporte</span>
+            </div>
+
+            <!-- Robert Bergoderi -->
+            <div class="team-member">
+                <div class="team-avatar">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <h4>Robert Bergoderi</h4>
+                <p class="role">
+                    Colaborador integral del proyecto.
+                </p>
+                <span class="role-badge">Colaborador · QA</span>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const slides = document.querySelectorAll('.background-slide');
+    if (!slides || slides.length === 0) return;
+
+    let currentSlide = 0;
+
+    function nextSlide() {
+        slides[currentSlide].classList.remove('active');
+        currentSlide = (currentSlide + 1) % slides.length;
+        slides[currentSlide].classList.add('active');
+    }
+
+    // Cambiar slide cada 5 segundos
+    setInterval(nextSlide, 5000);
+});
+</script>
+{% endblock %}
