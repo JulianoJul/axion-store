@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Historial de Actividad - Axion Store{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="fas fa-history"></i> Historial de Actividad
+        </h2>
+        <a href="{{ url_for('perfil') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Volver
+        </a>
+    </div>
+
+    <div class="card card-custom border-0">
+        <div class="card-body p-0">
+            {% if acciones %}
+            <ul class="list-group list-group-flush" id="lista-acciones">
+                {% for accion in acciones %}
+                <li class="list-group-item py-3">
+                    <div class="d-flex align-items-start">
+                        <div class="me-3">
+                            <div class="icon-circle
+                                {% if 'carrito_agregar' in accion.tipo_accion %}bg-primary
+                                {% elif 'carrito_quitar' in accion.tipo_accion %}bg-warning
+                                {% elif 'wishlist_agregar' in accion.tipo_accion %}bg-danger
+                                {% elif 'wishlist_quitar' in accion.tipo_accion %}bg-secondary
+                                {% elif 'compra' in accion.tipo_accion %}bg-success
+                                {% elif 'recarga' in accion.tipo_accion %}bg-info
+                                {% else %}bg-secondary{% endif %}">
+                                <i class="fas
+                                    {% if 'carrito' in accion.tipo_accion %}fa-shopping-cart
+                                    {% elif 'wishlist' in accion.tipo_accion %}fa-heart
+                                    {% elif 'compra' in accion.tipo_accion %}fa-check
+                                    {% elif 'recarga' in accion.tipo_accion %}fa-wallet
+                                    {% else %}fa-circle{% endif %} text-white"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1">
+                            <p class="mb-1">{{ accion.descripcion }}</p>
+                            <small class="text-muted">
+                                <i class="fas fa-clock"></i>
+                                {{ accion.fecha.strftime('%d/%m/%Y a las %H:%M') }}
+                            </small>
+                        </div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                <h5 class="text-muted">No hay actividad registrada</h5>
+                <p class="text-muted">Tus acciones aparecerán aquí</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="text-center mt-4">
+        <small class="text-muted">
+            <i class="fas fa-info-circle"></i>
+            Se muestran las últimas 10 acciones. El historial se actualiza automáticamente.
+        </small>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .icon-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Actualizar lista cada 2 minutos
+setInterval(function() {
+    location.reload();
+}, 120000);
+</script>
+{% endblock %}

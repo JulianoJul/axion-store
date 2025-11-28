@@ -1,0 +1,218 @@
+/* ============================================================
+ *  WALLET.CSS - Estilos específicos para la página de Wallet
+ *  ============================================================ */
+
+/* Header de Wallet */
+.wallet-header {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%) !important;
+    color: #fff !important;
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.wallet-header *,
+.wallet-header h1, .wallet-header h2, .wallet-header h3,
+.wallet-header h4, .wallet-header h5, .wallet-header p,
+.wallet-header span, .wallet-header small, .wallet-header .lead {
+    color: #fff !important;
+}
+
+.wallet-header .opacity-75 {
+    opacity: 0.85 !important;
+}
+
+.wallet-balance {
+    font-size: 3rem;
+    font-weight: 700;
+    color: #fff !important;
+}
+
+/* Cards de wallet con spacing correcto */
+.wallet-card {
+    margin-bottom: 1.5rem;
+}
+
+/* ============================================================
+ *  OPCIONES DE RECARGA - GRID 2x2
+ *  ============================================================ */
+.recarga-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.recarga-option {
+    background: var(--color-card) !important;
+    border: 2px solid var(--color-border) !important;
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: var(--color-text) !important;
+}
+
+.recarga-option:hover {
+    border-color: var(--color-primary) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.recarga-option.selected {
+    border-color: var(--color-primary) !important;
+    background: var(--color-primary) !important;
+    color: #fff !important;
+}
+
+.recarga-option.selected .recarga-amount,
+.recarga-option.selected .recarga-bonus {
+    color: #fff !important;
+}
+
+.recarga-amount {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 0.25rem;
+}
+
+.recarga-bonus {
+    font-size: 0.85rem;
+    color: var(--color-text-sec);
+}
+
+/* ============================================================
+ *  MONTO PERSONALIZADO
+ *  ============================================================ */
+.custom-amount {
+    margin-bottom: 1.5rem;
+}
+
+.custom-amount .input-group-text {
+    background: var(--color-bg);
+    border-color: var(--color-border);
+    color: var(--color-text);
+    font-weight: 600;
+    font-size: 1.25rem;
+}
+
+.custom-amount .form-control {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+/* ============================================================
+ *  INFORMACIÓN DE LÍMITES
+ *  ============================================================ */
+.limites-info {
+    background: var(--color-bg) !important;
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    margin-top: 1.5rem;
+}
+
+.limites-info h6 {
+    color: var(--color-text) !important;
+    margin-bottom: 0.75rem;
+}
+
+.limites-info ul {
+    margin-bottom: 0;
+    padding-left: 1.25rem;
+}
+
+.limites-info li {
+    color: var(--color-text-sec) !important;
+    margin-bottom: 0.25rem;
+}
+
+/* ============================================================
+ *  BOTÓN DE RECARGA
+ *  ============================================================ */
+.recarga-btn {
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.recarga-btn i {
+    margin-right: 0.5rem;
+}
+
+/* ============================================================
+ *  DARK MODE
+ *  ============================================================ */
+.dark-mode .recarga-option {
+    background: var(--color-card) !important;
+    border-color: var(--color-border) !important;
+    color: var(--color-text) !important;
+}
+
+.dark-mode .recarga-option:hover {
+    border-color: var(--color-accent) !important;
+}
+
+.dark-mode .recarga-option.selected {
+    background: var(--color-accent) !important;
+    border-color: var(--color-accent) !important;
+    color: #fff !important;
+}
+
+.dark-mode .recarga-amount {
+    color: var(--color-text);
+}
+
+.dark-mode .recarga-bonus {
+    color: var(--color-text-sec);
+}
+
+.dark-mode .custom-amount .input-group-text {
+    background: #0D1117;
+    border-color: var(--color-border);
+    color: var(--color-text);
+}
+
+.dark-mode .limites-info {
+    background: rgba(255, 255, 255, 0.02) !important;
+}
+
+.dark-mode .limites-info h6 {
+    color: var(--color-text) !important;
+}
+
+.dark-mode .limites-info li {
+    color: var(--color-text-sec) !important;
+}
+
+/* Form text en wallet */
+.dark-mode .wallet-card .form-text,
+.dark-mode .custom-amount .form-text {
+    color: var(--color-text-sec) !important;
+}
+
+/* ============================================================
+ *  RESPONSIVE
+ *  ============================================================ */
+@media (max-width: 576px) {
+    .wallet-header {
+        padding: 1.5rem;
+    }
+
+    .wallet-balance {
+        font-size: 2.25rem;
+    }
+
+    .recarga-options {
+        gap: 0.75rem;
+    }
+
+    .recarga-option {
+        padding: 1rem 0.75rem;
+    }
+
+    .recarga-amount {
+        font-size: 1.5rem;
+    }
+}

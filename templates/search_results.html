@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Resultados de Búsqueda - Axion Store{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="search-results-header mb-4">
+        <h2><i class="fas fa-search"></i> Resultados de Búsqueda</h2>
+        {% if query %}
+        <p class="mb-1">Mostrando resultados para: <strong>"{{ query }}"</strong></p>
+        {% endif %}
+        <p class="text-muted mb-0">{{ productos.total }} producto(s) encontrado(s)</p>
+    </div>
+
+    <!-- Filtros activos -->
+    {% if categoria_id or sort_by != 'nombre' %}
+    <div class="active-filters mb-3">
+        {% if categoria_id %}
+        <span class="badge bg-primary me-2">
+            Categoría activa
+            <a href="{{ url_for('search_results', q=query, sort=sort_by) }}" class="text-white ms-1">
+                <i class="fas fa-times"></i>
+            </a>
+        </span>
+        {% endif %}
+
+        {% if sort_by and sort_by != 'nombre' %}
+        <span class="badge bg-secondary">
+            Ordenado por:
+            {% if sort_by == 'precio_asc' %}Precio (menor a mayor)
+            {% elif sort_by == 'precio_desc' %}Precio (mayor a menor)
+            {% elif sort_by == 'disponibilidad' %}Disponibilidad
+            {% elif sort_by == 'ventas_desc' %}Más vendidos
+            {% elif sort_by == 'stock_asc' %}Últimas unidades
+            {% elif sort_by == 'popularidad_desc' %}Popularidad
+            {% else %}{{ sort_by }}{% endif %}
+        </span>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Grid de productos -->
+    {% if productos.items %}
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+        {% for producto in productos.items %}
+        <div class="col">
+            <div class="card card-custom h-100 product-card">
+                {% if session.get('user_id') %}
+                    {% set in_wl = (producto.ID_Producto in user_wishlist_ids) %}
+                    <button class="btn-wishlist {% if in_wl %}in-wishlist{% endif %}"
+                            data-product-id="{{ producto.ID_Producto }}"
+                            data-in-wishlist="{{ '1' if in_wl else '0' }}">
+                        <i class="{{ 'fas fa-heart' if in_wl else 'far fa-heart' }}"></i>
+                    </button>
+                {% endif %}
+
+                <a href="{{ url_for('product_detail', producto_id=producto.ID_Producto) }}" class="text-decoration-none">
+                    <div class="product-image-container text-center p-3">
+                        {% if producto.imagen %}
+                        <img src="{{ producto.imagen|static_or_placeholder(300) }}"
+                             class="img-fluid"
+                             alt="{{ producto.nombre }}"
+                             style="max-height: 150px; object-fit: contain;">
+                        {% else %}
+                        <i class="fas fa-image fa-4x text-muted"></i>
+                        {% endif %}
+                    </div>
+                </a>
+
+                <div class="card-body d-flex flex-column">
+                    <h6 class="card-title mb-2">
+                        <a href="{{ url_for('product_detail', producto_id=producto.ID_Producto) }}"
+                           class="text-decoration-none text-reset">
+                            {{ producto.nombre[:50] }}{% if producto.nombre|length > 50 %}...{% endif %}
+                        </a>
+                    </h6>
+
+                    <p class="price mb-2">${{ "%.2f"|format(producto.precio) }}</p>
+
+                    <div class="mt-auto">
+                        {% if producto.disponible and producto.stock > 0 %}
+                        <a href="{{ url_for('add_to_cart', producto_id=producto.ID_Producto) }}"
+                           class="btn btn-primary-custom btn-sm w-100 add-to-cart-btn"
+                           data-product-id="{{ producto.ID_Producto }}">
+                            <i class="fas fa-cart-plus"></i> Agregar
+                        </a>
+                        {% else %}
+                        <button class="btn btn-secondary btn-sm w-100" disabled>
+                            <i class="fas fa-ban"></i> No disponible
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Paginación -->
+    {% if productos.pages > 1 %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if productos.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('search_results', q=query, categoria=categoria_id, sort=sort_by, page=productos.prev_num) }}">
+                    <i class="fas fa-chevron-left"></i> Anterior
+                </a>
+            </li>
+            {% endif %}
+
+            {% for page_num in productos.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                <li class="page-item {% if page_num == productos.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('search_results', q=query, categoria=categoria_id, sort=sort_by, page=page_num) }}">
+                        {{ page_num }}
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+            {% endfor %}
+
+            {% if productos.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('search_results', q=query, categoria=categoria_id, sort=sort_by, page=productos.next_num) }}">
+                    Siguiente <i class="fas fa-chevron-right"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-search fa-4x text-muted mb-3"></i>
+        <h4 class="text-muted">No se encontraron productos</h4>
+        <p class="text-muted">Intenta con otros términos de búsqueda</p>
+        <a href="{{ url_for('home') }}" class="btn btn-primary-custom">
+            <i class="fas fa-home"></i> Volver al inicio
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

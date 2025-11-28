@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+
+{% block title %}Axion Store - Inicio{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home-redesign.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid home-container">
+
+    <!-- ============================================================
+         SECCIÓN 1: Top 10 Más Vendidos
+         ============================================================ -->
+    <section class="home-section">
+        <div class="section-header">
+            <h2>
+                <i class="fas fa-fire text-danger"></i>
+                Top 10 Más Vendidos
+            </h2>
+            <a href="{{ url_for('search_results', sort='ventas_desc') }}" class="see-all">
+                Ver todos <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="products-grid">
+            {% for producto in top_vendidos %}
+            <div class="product-card">
+                <!-- Wishlist button -->
+                {% if session.get('user_id') %}
+                    {% set in_wl = (producto.ID_Producto in user_wishlist_ids) %}
+                    <button class="btn-wishlist {% if in_wl %}in-wishlist{% endif %}"
+                            data-product-id="{{ producto.ID_Producto }}"
+                            data-in-wishlist="{{ '1' if in_wl else '0' }}">
+                        <i class="{{ 'fas fa-heart' if in_wl else 'far fa-heart' }}"></i>
+                    </button>
+                {% endif %}
+
+                <a href="{{ url_for('product_detail', producto_id=producto.ID_Producto) }}" class="product-link">
+                    <div class="product-img">
+                        {% if producto.imagen %}
+                        <img src="{{ producto.imagen|static_or_placeholder(300) }}"
+                             alt="{{ producto.nombre }}"
+                             loading="lazy"
+                             onerror="this.src='{{ url_for('static', filename='img/placeholder.svg') }}'">
+                        {% else %}
+                        <div class="product-placeholder">
+                            <i class="fas fa-image fa-3x text-muted"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="product-info">
+                        <h3 class="product-name">{{ producto.nombre }}</h3>
+
+                        {% if producto.categoria %}
+                        <p class="product-category">
+                            <i class="{{ producto.categoria.icono }}"></i>
+                            {{ producto.categoria.nombre }}
+                        </p>
+                        {% endif %}
+
+                        <p class="product-price">${{ "%.2f"|format(producto.precio) }}</p>
+
+                        {% if producto.stock <= 5 and producto.stock > 0 %}
+                        <span class="badge badge-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            ¡Quedan {{ producto.stock }}!
+                        </span>
+                        {% elif producto.stock == 0 %}
+                        <span class="badge badge-danger">
+                            <i class="fas fa-times-circle"></i> Agotado
+                        </span>
+                        {% else %}
+                        <span class="badge badge-success">
+                            <i class="fas fa-check-circle"></i> Disponible
+                        </span>
+                        {% endif %}
+                    </div>
+                </a>
+
+                {% if producto.disponible and producto.stock > 0 %}
+                <button class="btn-add-cart"
+                        data-product-id="{{ producto.ID_Producto }}"
+                        data-image="{{ producto.imagen|static_or_placeholder(120) }}">
+                    <i class="fas fa-cart-plus"></i> Agregar
+                </button>
+                {% else %}
+                <button class="btn-add-cart" disabled>
+                    <i class="fas fa-ban"></i> No Disponible
+                </button>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-box-open fa-4x text-muted mb-3"></i>
+                <p class="text-muted">No hay productos disponibles en este momento</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- ============================================================
+         SECCIÓN 2: ¡Últimas Unidades! (A Punto de Agotarse)
+         ============================================================ -->
+    <section class="home-section">
+        <div class="section-header">
+            <h2>
+                <i class="fas fa-exclamation-triangle text-warning"></i>
+                ¡Últimas Unidades!
+            </h2>
+            <a href="{{ url_for('search_results', sort='stock_asc') }}" class="see-all">
+                Ver todos <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="products-grid">
+            {% for producto in agotandose %}
+            <div class="product-card">
+                <!-- Wishlist button -->
+                {% if session.get('user_id') %}
+                    {% set in_wl = (producto.ID_Producto in user_wishlist_ids) %}
+                    <button class="btn-wishlist {% if in_wl %}in-wishlist{% endif %}"
+                            data-product-id="{{ producto.ID_Producto }}"
+                            data-in-wishlist="{{ '1' if in_wl else '0' }}">
+                        <i class="{{ 'fas fa-heart' if in_wl else 'far fa-heart' }}"></i>
+                    </button>
+                {% endif %}
+
+                <!-- Badge urgente -->
+                <div class="urgente-badge">
+                    <i class="fas fa-bolt"></i> ¡Solo {{ producto.stock }}!
+                </div>
+
+                <a href="{{ url_for('product_detail', producto_id=producto.ID_Producto) }}" class="product-link">
+                    <div class="product-img">
+                        {% if producto.imagen %}
+                        <img src="{{ producto.imagen|static_or_placeholder(300) }}"
+                             alt="{{ producto.nombre }}"
+                             loading="lazy"
+                             onerror="this.src='{{ url_for('static', filename='img/placeholder.svg') }}'">
+                        {% else %}
+                        <div class="product-placeholder">
+                            <i class="fas fa-image fa-3x text-muted"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="product-info">
+                        <h3 class="product-name">{{ producto.nombre }}</h3>
+
+                        {% if producto.categoria %}
+                        <p class="product-category">
+                            <i class="{{ producto.categoria.icono }}"></i>
+                            {{ producto.categoria.nombre }}
+                        </p>
+                        {% endif %}
+
+                        <p class="product-price">${{ "%.2f"|format(producto.precio) }}</p>
+
+                        <span class="badge badge-danger pulse">
+                            <i class="fas fa-fire"></i> ¡ÚLTIMAS {{ producto.stock }} UNIDADES!
+                        </span>
+                    </div>
+                </a>
+
+                <button class="btn-add-cart btn-urgent"
+                        data-product-id="{{ producto.ID_Producto }}"
+                        data-image="{{ producto.imagen|static_or_placeholder(120) }}">
+                    <i class="fas fa-cart-plus"></i> ¡Comprar Ya!
+                </button>
+            </div>
+            {% else %}
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-check-circle fa-4x text-success mb-3"></i>
+                <p class="text-muted">¡Todos nuestros productos tienen buen stock!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- ============================================================
+         SECCIÓN 3: Más Populares (Más en carritos)
+         ============================================================ -->
+    <section class="home-section">
+        <div class="section-header">
+            <h2>
+                <i class="fas fa-star text-warning"></i>
+                Más Populares
+            </h2>
+            <a href="{{ url_for('search_results', sort='popularidad_desc') }}" class="see-all">
+                Ver todos <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="products-grid">
+            {% for producto in top_populares %}
+            <div class="product-card">
+                <!-- Wishlist button -->
+                {% if session.get('user_id') %}
+                    {% set in_wl = (producto.ID_Producto in user_wishlist_ids) %}
+                    <button class="btn-wishlist {% if in_wl %}in-wishlist{% endif %}"
+                            data-product-id="{{ producto.ID_Producto }}"
+                            data-in-wishlist="{{ '1' if in_wl else '0' }}">
+                        <i class="{{ 'fas fa-heart' if in_wl else 'far fa-heart' }}"></i>
+                    </button>
+                {% endif %}
+
+                <!-- Badge popular -->
+                <div class="popular-badge">
+                    <i class="fas fa-star"></i> Popular
+                </div>
+
+                <a href="{{ url_for('product_detail', producto_id=producto.ID_Producto) }}" class="product-link">
+                    <div class="product-img">
+                        {% if producto.imagen %}
+                        <img src="{{ producto.imagen|static_or_placeholder(300) }}"
+                             alt="{{ producto.nombre }}"
+                             loading="lazy"
+                             onerror="this.src='{{ url_for('static', filename='img/placeholder.svg') }}'">
+                        {% else %}
+                        <div class="product-placeholder">
+                            <i class="fas fa-image fa-3x text-muted"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="product-info">
+                        <h3 class="product-name">{{ producto.nombre }}</h3>
+
+                        {% if producto.categoria %}
+                        <p class="product-category">
+                            <i class="{{ producto.categoria.icono }}"></i>
+                            {{ producto.categoria.nombre }}
+                        </p>
+                        {% endif %}
+
+                        <p class="product-price">${{ "%.2f"|format(producto.precio) }}</p>
+
+                        {% if producto.stock > 0 %}
+                        <span class="badge badge-success">
+                            <i class="fas fa-check-circle"></i> Disponible
+                        </span>
+                        {% else %}
+                        <span class="badge badge-danger">
+                            <i class="fas fa-times-circle"></i> Agotado
+                        </span>
+                        {% endif %}
+                    </div>
+                </a>
+
+                {% if producto.disponible and producto.stock > 0 %}
+                <button class="btn-add-cart"
+                        data-product-id="{{ producto.ID_Producto }}"
+                        data-image="{{ producto.imagen|static_or_placeholder(120) }}">
+                    <i class="fas fa-cart-plus"></i> Agregar
+                </button>
+                {% else %}
+                <button class="btn-add-cart" disabled>
+                    <i class="fas fa-ban"></i> No Disponible
+                </button>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-heart-broken fa-4x text-muted mb-3"></i>
+                <p class="text-muted">Aún no hay productos populares</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/home-sections.js') }}"></script>
+<script>
+// Animación de entrada para las secciones
+document.addEventListener('DOMContentLoaded', function() {
+    const sections = document.querySelectorAll('.home-section');
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry, index) => {
+            if (entry.isIntersecting) {
+                setTimeout(() => {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }, index * 100);
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.1 });
+
+    sections.forEach(section => {
+        section.style.opacity = '0';
+        section.style.transform = 'translateY(20px)';
+        section.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        observer.observe(section);
+    });
+});
+</script>
+{% endblock %}

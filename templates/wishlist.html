@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Mi Lista de Deseos - Axion Store{% endblock %}
+
+{% block content %}
+<div class="container my-5 wishlist">
+    <h1 class="mb-4">
+        <i class="fas fa-heart text-danger"></i> Mi Lista de Deseos
+    </h1>
+    
+    {% if productos %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
+        {% for producto in productos %}
+        <div class="col">
+            <div class="card card-custom h-100 border-0 product-card">
+                <div class="text-center p-4 product-image-container wishlist-image">
+                    {% if producto.imagen %}
+                        <a href="{{ url_for('product_detail', producto_id=producto.ID_Producto) }}">
+                            <img src="{{ producto.imagen|static_or_placeholder(300) }}" 
+                                 class="img-fluid product-image" 
+                                 alt="{{ producto.nombre }}"
+                                 loading="lazy"
+                                 onerror="this.src='{{ url_for('static', filename='img/placeholder.svg') }}'">
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('product_detail', producto_id=producto.ID_Producto) }}">
+                            <i class="fas fa-image fa-5x text-muted product-placeholder"></i>
+                        </a>
+                    {% endif %}
+                    
+                    {% if not producto.disponible or producto.stock <= 0 %}
+                        <div class="position-absolute top-0 start-0 m-2">
+                            <span class="badge bg-danger">AGOTADO</span>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title fw-bold">
+                        <a href="{{ url_for('product_detail', producto_id=producto.ID_Producto) }}" 
+                           class="text-decoration-none text-reset">
+                            {{ producto.nombre }}
+                        </a>
+                    </h5>
+                    
+                    <div class="mt-auto">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="fs-4 fw-bold price">
+                                ${{ "%.2f"|format(producto.precio) }}
+                            </span>
+                            
+                            {% if producto.disponible and producto.stock > 0 %}
+                                <span class="badge bg-success">Disponible</span>
+                            {% else %}
+                                <span class="badge bg-danger">Agotado</span>
+                            {% endif %}
+                        </div>
+                        
+                        <small class="text-muted d-block mb-3">
+                            <i class="fas fa-clock"></i> Agregado: {{ producto.fecha_agregado.strftime('%d/%m/%Y') if producto.fecha_agregado else '' }}
+                        </small>
+                        
+                        <div class="d-flex gap-2">
+                            {% if producto.disponible and producto.stock > 0 %}
+                                <a href="{{ url_for('wishlist_to_cart', producto_id=producto.ID_Producto) }}" 
+                                   class="btn btn-primary flex-grow-1">
+                                    <i class="fas fa-cart-plus"></i> Al Carrito
+                                </a>
+                            {% else %}
+                                <button class="btn btn-secondary flex-grow-1" disabled>
+                                    <i class="fas fa-ban"></i> No Disponible
+                                </button>
+                            {% endif %}
+                            
+                            <a href="{{ url_for('remove_from_wishlist', producto_id=producto.ID_Producto) }}" 
+                               class="btn btn-outline-danger" 
+                               title="Eliminar de la lista">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-heart-broken fa-5x text-muted mb-4"></i>
+        <h3 class="text-muted mb-3">Tu lista de deseos está vacía</h3>
+        <p class="mb-4">Explora nuestros productos y agrega tus favoritos</p>
+        <a href="{{ url_for('home') }}" class="btn btn-primary btn-lg">
+            <i class="fas fa-shopping-bag"></i> Explorar Productos
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Fondo negro para imágenes en wishlist */
+    .wishlist-image,
+    .wishlist .product-image-container {
+        background: #f8f9fa;
+        min-height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .dark-mode .wishlist-image,
+    .dark-mode .wishlist .product-image-container {
+        background: #000000 !important;
+    }
+    
+    .dark-mode .wishlist .product-placeholder {
+        color: #333 !important;
+    }
+</style>
+{% endblock %}
