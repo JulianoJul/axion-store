@@ -1,0 +1,381 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard de Administración - Axion Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stat-card {
+        border-radius: 15px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .quick-action-btn {
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .quick-action-btn:hover {
+        transform: translateY(-3px);
+    }
+
+    .activity-item {
+        padding: 1rem;
+        border-left: 3px solid var(--color-primary);
+        margin-bottom: 0.5rem;
+        background: rgba(0,123,255,0.05);
+        border-radius: 0 8px 8px 0;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 300px;
+    }
+
+    /* Botones de exportar más compactos en móvil */
+    @media (max-width: 768px) {
+        .btn-export {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid my-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">
+                <i class="fas fa-tachometer-alt text-primary"></i> Dashboard
+            </h1>
+            <p class="text-muted mb-0">Panel de administración de Axion Store</p>
+        </div>
+        <div>
+            <span class="badge bg-success fs-6">
+                <i class="fas fa-user-shield"></i> Administrador
+            </span>
+        </div>
+    </div>
+
+    <!-- Tarjetas de Estadísticas -->
+    <div class="row g-4 mb-4">
+        <!-- Total Productos -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-custom stat-card border-0 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Total Productos</p>
+                            <h3 class="stat-number mb-0">{{ stats.total_productos }}</h3>
+                            <small class="text-success">
+                                <i class="fas fa-check-circle"></i> {{ stats.productos_disponibles }} disponibles
+                            </small>
+                        </div>
+                        <div class="stat-icon bg-primary text-white">
+                            <i class="fas fa-box"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Usuarios -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-custom stat-card border-0 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Total Usuarios</p>
+                            <h3 class="stat-number mb-0">{{ stats.total_usuarios }}</h3>
+                            <small class="text-info">
+                                <i class="fas fa-users"></i> Registrados
+                            </small>
+                        </div>
+                        <div class="stat-icon bg-info text-white">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Pedidos -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-custom stat-card border-0 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Total Pedidos</p>
+                            <h3 class="stat-number mb-0">{{ stats.total_pedidos }}</h3>
+                            <small class="text-success">
+                                <i class="fas fa-check-circle"></i> Realizados
+                            </small>
+                        </div>
+                        <div class="stat-icon bg-warning text-white">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ganancias Brutas -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card card-custom stat-card border-0 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Ganancias Brutas</p>
+                            <h3 class="stat-number mb-0">${{ "%.2f"|format(stats.ventas_totales) }}</h3>
+                            <small class="text-success">
+                                <i class="fas fa-chart-line"></i> Beneficio bruto
+                            </small>
+                        </div>
+                        <div class="stat-icon bg-success text-white">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Acciones Rápidas -->
+        <div class="col-lg-6">
+            <div class="card card-custom border-0 h-100">
+                <div class="card-header bg-transparent">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt text-warning"></i> Acciones Rápidas
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <!-- Analytics Completo PRIMERO -->
+                        <div class="col-6">
+                            <a href="{{ url_for('admin_analytics') }}" class="btn btn-outline-success quick-action-btn w-100">
+                                <i class="fas fa-chart-line d-block mb-2 fs-4"></i>
+                                Analytics Completo
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{{ url_for('admin_productos') }}" class="btn btn-outline-primary quick-action-btn w-100">
+                                <i class="fas fa-plus-circle d-block mb-2 fs-4"></i>
+                                Gestionar Productos
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{{ url_for('admin_usuarios') }}" class="btn btn-outline-info quick-action-btn w-100">
+                                <i class="fas fa-user-cog d-block mb-2 fs-4"></i>
+                                Gestionar Usuarios
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{{ url_for('admin_pedidos') }}" class="btn btn-outline-warning quick-action-btn w-100">
+                                <i class="fas fa-clipboard-list d-block mb-2 fs-4"></i>
+                                Ver Pedidos
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{{ url_for('admin_categorias') }}" class="btn btn-outline-secondary quick-action-btn w-100">
+                                <i class="fas fa-tags d-block mb-2 fs-4"></i>
+                                Categorías
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actividad Reciente -->
+        <div class="col-lg-6">
+            <div class="card card-custom border-0 h-100">
+                <div class="card-header bg-transparent">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history text-info"></i> Actividad Reciente
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if ultimos_pedidos %}
+                        {% for pedido in ultimos_pedidos[:5] %}
+                        <div class="activity-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>Pedido #{{ pedido.ID_Pedido }}</strong>
+                                    <br>
+                                    <small class="text-muted">
+                                        {{ pedido.usuario.nombre if pedido.usuario else 'Usuario eliminado' }}
+                                    </small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-{{ 'success' if pedido.estado == 'completado' else 'warning' if pedido.estado == 'pendiente' else 'info' }}">
+                                        {{ pedido.estado }}
+                                    </span>
+                                    <br>
+                                    <small class="text-muted">
+                                        ${{ "%.2f"|format(pedido.total) }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-inbox fa-3x mb-3"></i>
+                            <p>No hay pedidos recientes</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Productos con Stock Bajo -->
+    {% if productos_bajo_stock %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card card-custom border-0 border-start border-warning border-4">
+                <div class="card-header bg-transparent">
+                    <h5 class="mb-0 text-warning">
+                        <i class="fas fa-exclamation-triangle"></i> Productos con Stock Bajo
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Stock Actual</th>
+                                    <th>Precio</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for producto in productos_bajo_stock %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ producto.nombre }}</strong>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ 'danger' if producto.stock <= 3 else 'warning' }}">
+                                            {{ producto.stock }} unidades
+                                        </span>
+                                    </td>
+                                    <td>${{ "%.2f"|format(producto.precio) }}</td>
+                                    <td>
+                                        <a href="{{ url_for('admin_editar_producto', producto_id=producto.ID_Producto) }}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i> Editar
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Exportar Datos -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card card-custom border-0">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">
+                        <i class="fas fa-download"></i> Exportar Datos
+                    </h5>
+
+                    <div class="mb-3">
+                        <a href="{{ url_for('exportar_usuarios_csv') }}" class="btn btn-success btn-export me-2 mb-2">
+                            <i class="fas fa-file-csv"></i> Exportar Usuarios
+                        </a>
+                        <a href="{{ url_for('exportar_productos_csv') }}" class="btn btn-success btn-export me-2 mb-2">
+                            <i class="fas fa-file-csv"></i> Exportar Productos
+                        </a>
+                        <a href="{{ url_for('exportar_ventas_csv') }}" class="btn btn-success btn-export me-2 mb-2">
+                            <i class="fas fa-file-csv"></i> Exportar Ventas
+                        </a>
+                    </div>
+
+                    <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#opcionesAvanzadas">
+                        <i class="fas fa-cog"></i> Opciones Avanzadas
+                    </button>
+
+                    <div class="collapse mt-3" id="opcionesAvanzadas">
+                        <div class="card card-body bg-light">
+                            <h6 class="mb-3">
+                                <i class="fas fa-filter"></i> Exportación Personalizada
+                            </h6>
+
+                            <form id="export-advanced-form" class="row g-3" method="GET" action="{{ url_for('exportar_ventas_csv') }}">
+                                <div class="col-md-3">
+                                    <label class="form-label">Tipo de exportación</label>
+                                    <select name="formato" class="form-select">
+                                        <option value="detallado">Detallado</option>
+                                        <option value="simple">Simple</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label">Fecha desde</label>
+                                    <input type="date" name="desde" class="form-control" value="{{ last30 }}">
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label">Fecha hasta</label>
+                                    <input type="date" name="hasta" class="form-control" value="{{ now }}">
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label">&nbsp;</label>
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fas fa-download"></i> Exportar
+                                    </button>
+                                </div>
+                            </form>
+
+                            <hr class="my-3">
+
+                            <h6 class="mb-2">Accesos rápidos</h6>
+                            <div class="btn-group flex-wrap" role="group">
+                                <a href="{{ url_for('exportar_ventas_csv') }}?desde={{ last7 }}&hasta={{ now }}&formato=detallado"
+                                   class="btn btn-sm btn-outline-primary">Últimos 7 días</a>
+                                <a href="{{ url_for('exportar_ventas_csv') }}?desde={{ last30 }}&hasta={{ now }}&formato=detallado"
+                                   class="btn btn-sm btn-outline-primary">Últimos 30 días</a>
+                                <a href="{{ url_for('exportar_ventas_csv') }}?desde={{ last90 }}&hasta={{ now }}&formato=detallado"
+                                   class="btn btn-sm btn-outline-primary">Últimos 90 días</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Axion Store - Gestión de Pedidos{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="display-6 fw-bold">
+            <i class="fas fa-shopping-bag"></i> Gestión de Pedidos
+        </h1>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Volver al Panel
+        </a>
+    </div>
+
+    <div class="card card-custom border-0">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID Pedido</th>
+                            <th>Usuario</th>
+                            <th>Total</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                            <th>Detalles</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pedido in pedidos %}
+                        <tr>
+                            <td><strong>#{{ pedido.ID_Pedido }}</strong></td>
+                            <td>
+                                {% if pedido.usuario %}
+                                    {{ pedido.usuario.nombre }}
+                                    <br><small class="text-muted">{{ pedido.usuario.email }}</small>
+                                {% else %}
+                                    <span class="text-muted">Usuario no encontrado</span>
+                                {% endif %}
+                            </td>
+                            <td>${{ "%.2f"|format(pedido.total) }}</td>
+                            <td>{{ pedido.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+                            <td>
+                                <span class="badge bg-success">{{ pedido.estado }}</span>
+                            </td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                        onclick="mostrarDetallesPedido({{ pedido.ID_Pedido }})">
+                                    <i class="fas fa-eye"></i> Ver
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal único para detalles -->
+<div class="modal fade" id="modalDetallesPedido" tabindex="-1" aria-labelledby="modalDetallesLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalDetallesLabel">Detalles del Pedido</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body" id="modalDetallesBody">
+                <div class="text-center py-4">
+                    <i class="fas fa-spinner fa-spin fa-2x"></i>
+                    <p class="mt-2">Cargando...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Datos de pedidos para el modal
+const pedidosData = {
+    {% for pedido in pedidos %}
+    {{ pedido.ID_Pedido }}: {
+        id: {{ pedido.ID_Pedido }},
+        usuario: "{{ pedido.usuario.nombre if pedido.usuario else 'N/A' }}",
+        email: "{{ pedido.usuario.email if pedido.usuario else 'N/A' }}",
+        fecha: "{{ pedido.fecha.strftime('%d/%m/%Y %H:%M') }}",
+        estado: "{{ pedido.estado }}",
+        total: {{ pedido.total }},
+        detalles: [
+            {% for detalle in pedido.detalles %}
+            {
+                producto: "{{ detalle.producto.nombre if detalle.producto else 'Producto ID: ' ~ detalle.ID_Producto }}",
+                cantidad: {{ detalle.cantidad }},
+                precio: {{ detalle.precio_unitario }},
+                subtotal: {{ detalle.cantidad * detalle.precio_unitario }}
+            }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ]
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+};
+
+function mostrarDetallesPedido(pedidoId) {
+    const pedido = pedidosData[pedidoId];
+    if (!pedido) return;
+
+    let detallesHTML = `
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <strong>Usuario:</strong> ${pedido.usuario}<br>
+                <strong>Email:</strong> ${pedido.email}
+            </div>
+            <div class="col-md-6">
+                <strong>Fecha:</strong> ${pedido.fecha}<br>
+                <strong>Estado:</strong> <span class="badge bg-success">${pedido.estado}</span>
+            </div>
+        </div>
+        <h6>Productos:</h6>
+    `;
+
+    if (pedido.detalles.length > 0) {
+        detallesHTML += `
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Precio Unit.</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+
+        pedido.detalles.forEach(d => {
+            detallesHTML += `
+                <tr>
+                    <td>${d.producto}</td>
+                    <td>${d.cantidad}</td>
+                    <td>$${d.precio.toFixed(2)}</td>
+                    <td>$${d.subtotal.toFixed(2)}</td>
+                </tr>
+            `;
+        });
+
+        detallesHTML += `
+                    </tbody>
+                </table>
+            </div>
+        `;
+    } else {
+        detallesHTML += '<p class="text-muted">No hay detalles disponibles</p>';
+    }
+
+    detallesHTML += `
+        <div class="text-end mt-3">
+            <h5>Total: $${pedido.total.toFixed(2)}</h5>
+        </div>
+    `;
+
+    document.getElementById('modalDetallesLabel').textContent = `Detalles del Pedido #${pedidoId}`;
+    document.getElementById('modalDetallesBody').innerHTML = detallesHTML;
+
+    const modal = new bootstrap.Modal(document.getElementById('modalDetallesPedido'));
+    modal.show();
+}
+</script>
+{% endblock %}

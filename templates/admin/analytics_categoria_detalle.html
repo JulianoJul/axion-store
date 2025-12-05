@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics: {{ categoria.nombre }} - Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="{{ categoria.icono or 'fas fa-box' }}"></i>
+            Analytics: {{ categoria.nombre }}
+        </h2>
+        <a href="{{ url_for('admin_analytics') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Volver a Analytics
+        </a>
+    </div>
+
+    <!-- Métricas principales -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card card-custom border-0 bg-success text-white">
+                <div class="card-body text-center">
+                    <h3>${{ "%.2f"|format(metricas.ingresos_totales if metricas else 0) }}</h3>
+                    <small>Ingresos Totales</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card card-custom border-0 bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3>{{ metricas.total_productos_vendidos if metricas else 0 }}</h3>
+                    <small>Productos Vendidos</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card card-custom border-0 bg-info text-white">
+                <div class="card-body text-center">
+                    <h3>{{ "%.1f"|format(metricas.tasa_conversion if metricas else 0) }}%</h3>
+                    <small>Tasa de Conversión</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card card-custom border-0 bg-warning text-dark">
+                <div class="card-body text-center">
+                    <h3>{{ metricas.productos_activos if metricas else 0 }}</h3>
+                    <small>Productos Activos</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Productos -->
+        <div class="col-lg-8 mb-4">
+            <div class="card card-custom border-0">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-box"></i> Productos ({{ productos|length }})</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th class="text-center">Precio</th>
+                                    <th class="text-center">Stock</th>
+                                    <th class="text-center">Vendidos</th>
+                                    <th class="text-end">Ingresos</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for p in productos %}
+                                <tr>
+                                    <td>
+                                        {% if p.imagen %}
+                                        <img src="{{ url_for('static', filename=p.imagen) }}"
+                                             style="width:40px;height:40px;object-fit:cover;border-radius:4px;"
+                                             class="me-2" onerror="this.style.display='none'">
+                                        {% endif %}
+                                        {{ p.nombre[:40] }}{% if p.nombre|length > 40 %}...{% endif %}
+                                    </td>
+                                    <td class="text-center">${{ "%.2f"|format(p.precio) }}</td>
+                                    <td class="text-center">
+                                        <span class="badge {% if p.stock == 0 %}bg-danger{% elif p.stock < 10 %}bg-warning{% else %}bg-success{% endif %}">
+                                            {{ p.stock }}
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-primary">{{ p.total_vendido }}</span>
+                                    </td>
+                                    <td class="text-end fw-bold text-success">
+                                        ${{ "%.2f"|format(p.ingresos) }}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-4">
+                                        No hay productos en esta categoría
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Subcategorías -->
+            {% if subcategorias %}
+            <div class="card card-custom border-0 mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-list"></i> Subcategorías</h5>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% for item in subcategorias %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>{{ item.subcategoria.nombre }}</span>
+                            <div>
+                                <span class="badge bg-primary me-1">
+                                    {{ item.metricas.total_productos_vendidos if item.metricas else 0 }} vendidos
+                                </span>
+                                <span class="badge bg-success">
+                                    ${{ "%.0f"|format(item.metricas.ingresos_totales if item.metricas else 0) }}
+                                </span>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Top clientes -->
+            {% if top_clientes %}
+            <div class="card card-custom border-0">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-users"></i> Top Clientes</h5>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% for cliente in top_clientes %}
+                        <li class="list-group-item">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <strong>{{ cliente.nombre }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ cliente.productos_comprados }} productos</small>
+                                </div>
+                                <span class="text-success fw-bold">
+                                    ${{ "%.2f"|format(cliente.total_gastado) }}
+                                </span>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Gráfica de ventas -->
+    {% if ventas_diarias %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card card-custom border-0">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-line"></i> Ventas últimos 30 días</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="ventasChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if ventas_diarias %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('ventasChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [{% for v in ventas_diarias %}'{{ v.fecha }}'{% if not loop.last %},{% endif %}{% endfor %}],
+                datasets: [{
+                    label: 'Ingresos ($)',
+                    data: [{% for v in ventas_diarias %}{{ v.ingresos }}{% if not loop.last %},{% endif %}{% endfor %}],
+                    borderColor: '#28a745',
+                    backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endif %}
+{% endblock %}
