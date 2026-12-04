@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: axion-store
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: AUTO_SEED_DEMO
+        value: "1"
+      - key: DEMO_ADMIN_EMAIL
+        value: admin@axionstore.demo
+      - key: DEMO_ADMIN_PASSWORD
+        generateValue: true
+      - key: PORT
+        value: "8000"
