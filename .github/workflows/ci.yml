@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality-and-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --frozen --python 3.12
+
+      - name: Lint with Ruff
+        run: uv run --python 3.12 ruff check .
+
+      - name: Run pytest suite
+        run: uv run --python 3.12 pytest -v
+
+      - name: Smoke test seed and analytics export pipeline
+        run: |
+          mkdir -p instance
+          uv run --python 3.12 python scripts/seed_demo.py --database-url sqlite:///instance/ci_smoke.db
+          uv run --python 3.12 python scripts/seed_demo.py --database-url sqlite:///instance/ci_smoke.db
+          uv run --python 3.12 python scripts/export_analytics.py \
+            --database-url sqlite:///instance/ci_smoke.db \
+            --output-dir reports_ci
+          for f in summary_kpis.csv top_products.csv category_metrics.csv user_activity.csv analytics_snapshot.json; do
+            test -s "reports_ci/$f"
+          done
