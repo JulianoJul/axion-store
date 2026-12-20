@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-12-20T03:50:11Z",
+    "generated_at": "2026-12-20T04:22:21Z",
     "database_engine": "sqlite",
     "schema_version": 2,
     "period_days": 30,
@@ -52,21 +52,21 @@
       "orders": 1,
       "revenue": 429.99,
       "units_sold": 1,
-      "views": 8
+      "views": 7
     },
     {
       "date": "2026-11-25",
       "orders": 0,
       "revenue": 0.0,
       "units_sold": 0,
-      "views": 9
+      "views": 8
     },
     {
       "date": "2026-11-26",
       "orders": 1,
       "revenue": 1399.97,
       "units_sold": 3,
-      "views": 19
+      "views": 20
     },
     {
       "date": "2026-11-27",
@@ -87,7 +87,7 @@
       "orders": 1,
       "revenue": 459.96,
       "units_sold": 4,
-      "views": 15
+      "views": 16
     },
     {
       "date": "2026-11-30",
@@ -101,42 +101,42 @@
       "orders": 0,
       "revenue": 0.0,
       "units_sold": 0,
-      "views": 11
+      "views": 9
     },
     {
       "date": "2026-12-02",
       "orders": 1,
       "revenue": 1069.94,
       "units_sold": 6,
-      "views": 13
+      "views": 14
     },
     {
       "date": "2026-12-03",
-      "orders": 2,
-      "revenue": 2949.95,
-      "units_sold": 5,
-      "views": 20
+      "orders": 1,
+      "revenue": 2379.96,
+      "units_sold": 4,
+      "views": 19
     },
     {
       "date": "2026-12-04",
-      "orders": 3,
-      "revenue": 609.96,
-      "units_sold": 4,
-      "views": 26
+      "orders": 4,
+      "revenue": 1179.95,
+      "units_sold": 5,
+      "views": 27
     },
     {
       "date": "2026-12-05",
-      "orders": 8,
-      "revenue": 4581.83,
-      "units_sold": 17,
+      "orders": 6,
+      "revenue": 3121.9,
+      "units_sold": 10,
       "views": 19
     },
     {
       "date": "2026-12-06",
-      "orders": 5,
-      "revenue": 2426.41,
-      "units_sold": 9,
-      "views": 24
+      "orders": 7,
+      "revenue": 3886.34,
+      "units_sold": 16,
+      "views": 25
     },
     {
       "date": "2026-12-07",
@@ -147,80 +147,80 @@
     },
     {
       "date": "2026-12-08",
-      "orders": 6,
-      "revenue": 5172.83,
-      "units_sold": 17,
-      "views": 19
+      "orders": 5,
+      "revenue": 3952.86,
+      "units_sold": 14,
+      "views": 18
     },
     {
       "date": "2026-12-09",
-      "orders": 5,
-      "revenue": 3587.92,
-      "units_sold": 8,
-      "views": 32
+      "orders": 6,
+      "revenue": 4807.89,
+      "units_sold": 11,
+      "views": 33
     },
     {
       "date": "2026-12-10",
       "orders": 2,
       "revenue": 2549.94,
       "units_sold": 6,
-      "views": 27
+      "views": 26
     },
     {
       "date": "2026-12-11",
       "orders": 0,
       "revenue": 0.0,
       "units_sold": 0,
-      "views": 28
+      "views": 27
     },
     {
       "date": "2026-12-12",
       "orders": 2,
       "revenue": 1034.97,
       "units_sold": 3,
-      "views": 23
+      "views": 25
     },
     {
       "date": "2026-12-13",
       "orders": 1,
       "revenue": 359.98,
       "units_sold": 2,
-      "views": 30
+      "views": 27
     },
     {
       "date": "2026-12-14",
       "orders": 1,
       "revenue": 541.49,
       "units_sold": 1,
-      "views": 26
+      "views": 27
     },
     {
       "date": "2026-12-15",
       "orders": 2,
       "revenue": 988.44,
       "units_sold": 6,
-      "views": 25
+      "views": 27
     },
     {
       "date": "2026-12-16",
       "orders": 5,
       "revenue": 5883.88,
       "units_sold": 12,
-      "views": 23
+      "views": 22
     },
     {
       "date": "2026-12-17",
       "orders": 5,
       "revenue": 10322.85,
       "units_sold": 15,
-      "views": 28
+      "views": 27
     },
     {
       "date": "2026-12-18",
       "orders": 2,
       "revenue": 789.45,
       "units_sold": 5,
-      "views": 20
+      "views": 21
     },
     {
       "date": "2026-12-19",
@@ -234,7 +234,7 @@
       "orders": 0,
       "revenue": 0.0,
       "units_sold": 0,
-      "views": 2
+      "views": 3
     }
   ],
   "categories": [
@@ -1085,7 +1085,7 @@
       "rows_deduplicated": 0,
       "rows_rejected": 0,
       "status": "completed",
-      "created_at": "2026-12-20T03:50:10Z"
+      "created_at": "2026-12-20T04:22:20Z"
     }
   ],
   "sample_messy_csv": "\"  Order ID \",\"order date\",\"Customer Email\",\"Customer Name\",Country,\"PRODUCT SKU\",Qty,\"Unit Price\",Discount,Status\nAX-IMP-9001,2026-12-18,  ELENA.MORALES@EXAMPLE.TEST ,  elena morales ,us,gpu-rtx4090-24g,1,\"$1,799.99\",$50.00,PAID\nAX-IMP-9001,2026-12-18,elena.morales@example.test,Elena Morales,US,GPU-RTX4090-24G,1,1799.99,50,paid\nAX-IMP-9002,12/17/2026,lucas.new@example.test,Lucas Fernandez,es,ssd-990pro-2tb,2,$179.99,,Paid\nAX-IMP-9003,2026/12/16,priya.nair@example.test,Priya Nair,ca,CPU-R7-7800X3D,1,399.99,$0.00,pending\nAX-IMP-9004,2026-12-15,bad-email-format,Broken Row,US,RAM-DDR5-32G-6000,1,114.99,0,paid\nAX-IMP-9005,2026-12-15,marcus.reed@example.test,Marcus Reed,US,UNKNOWN-SKU-999,1,99.99,0,paid\nAX-IMP-9006,2026-12-14,camila.torres@example.test,Camila Torres,MX,MB-ASUS-Z790,-2,429.99,0,paid\nAX-IMP-9007,2026-12-14,daniel.kim@example.test,Daniel Kim,CA,MON-XIAOMI-G34,1,$349.99,20,completed\nAX-IMP-9007,12/14/2026,daniel.kim@example.test,Daniel Kim,CA,MON-XIAOMI-G34,1,349.99,20.00,paid\nAX-IMP-9008,2026-12-13,noah.patel@example.test,Noah Patel,US,RAM-CORSAIR-64G,1,$219.99,10,Paid\nAX-IMP-9009,not-a-date,hannah.weber@example.test,Hannah Weber,DE,MOU-HP-WIRELESS,3,29.99,0,paid\nAX-IMP-9010,2026-12-12,mateo.silva@example.test,Mateo Silva,CL,CPU-I9-14900K,1,$569.99,0,paid\n"

@@ -21,11 +21,11 @@ Rebuilt from a legacy Flask monolith into a modular data-operations platform wit
 ## Highlights
 
 - **SQLite WAL Analytical Engine:** Normalized 9-table schema with strict foreign keys, CTE aggregations, and `NTILE(3)` window-function RFM customer cohorts.
-- **CSV & Excel Cleaning Pipeline:** Header aliasing (EN/ES), date and currency normalization, composite-key deduplication, strict validation, and quarantined error exports in both Python (`openpyxl`) and browser TypeScript.
+- **CSV & Excel Cleaning Pipeline:** English header aliasing, date and currency normalization, composite-key deduplication, strict validation, and quarantined error exports in both Python (`openpyxl`) and browser TypeScript.
 - **Formatted Exports:** One command produces 6 normalized CSV reports, a styled 6-sheet Excel workbook (`axion_executive_report.xlsx`), and a Pydantic-validated JSON snapshot.
 - **Read-Only MCP Server:** Stdlib JSON-RPC 2.0 server over stdio (`axion mcp`) exposing `get_kpi_summary`, `query_products`, `get_customer_segments`, and `get_ingestion_audit`.
 - **Deterministic Eval Suite:** `axion eval` checks 8 reconciliation, schema, foreign-key, idempotency, and dirty-sample quarantine invariants.
-- **Dual-Runtime Web Workbench:** Vite + strict TypeScript + semantic CSS (Light default and Dark themes, WCAG AA tokens). Connects live to FastAPI or degrades cleanly to Cloudflare Workers Static Assets.
+- **Dual-Runtime Web Workbench:** Vite + strict TypeScript + semantic CSS (Light default and Dark themes, English/Spanish UI switcher, WCAG AA tokens). Connects live to FastAPI or degrades cleanly to Cloudflare Workers Static Assets.
 - **Dual Comment Mode:** `./scripts/mode.sh agent` strips prose comments/docstrings via Python `tokenize`/`ast` and TypeScript/CSS lexers; `./scripts/mode.sh human` restores anchored explanations losslessly.
 
 ---

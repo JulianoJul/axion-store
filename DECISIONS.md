@@ -38,3 +38,11 @@ Chronological record of architectural, tooling, and design decisions for Axion S
 ## 2026-12-19 23:50 UTC-4 | ADR-007: Local-Only Commits Pending User Review
 - **Decision:** Build, test, verify in a live browser, and create clean English Conventional Commits on local `main` without running `git push`, `gh release create`, or `wrangler deploy`.
 - **Rationale:** Explicitly requested by the repository owner so v2.0 can be reviewed locally before replacing the live v1.x repository on GitHub.
+
+## 2026-12-20 00:12 UTC-4 | ADR-008: Deep QA Hardening, Live Commit Ingest, Container Smoke CI, and Release
+- **Decision:** Fix job-level `secrets` expression in `deploy-cloudflare.yml` via a `check-secrets` output step; add `container-smoke` CI job; run `/app/.venv/bin/axion` directly in `Dockerfile`; replace `outline: none` on SVG chart bars with high-contrast `:focus-visible` stroke + `Enter`/`Space` handling; guard `loadData()` against HTML SPA fallbacks using `Content-Type` and schema checks; add `Commit to SQLite` (`#commitIngestBtn`) in `Live FastAPI` mode; handle empty/header-only CSVs cleanly; verify container with rootless `podman`, publish `main`, verify CI, and cut release `v2.0.0`.
+- **Rationale:** Caught during pre-release `/goal` audit and live dual-runtime QA. Ensures both static Cloudflare hosting and containerized FastAPI deployments behave deterministically with zero silent errors.
+
+## 2026-12-20 00:22 UTC-4 | ADR-009: Strictly English Codebase with Optional EN/ES Web UI Switcher
+- **Decision:** Remove Spanish header/status aliases from `src/axion/pipeline/ingest.py` and `web/src/cleaner.ts` so all source code, identifiers, docs, and tests are strictly English. Add a lightweight `web/src/i18n.ts` locale switcher (`EN` default / `ES` optional, persisted in `localStorage`) with Vitest key-parity and zero-em-dash checks.
+- **Rationale:** Requested explicitly by the repository owner so the codebase remains 100% English for international engineering review while Spanish-speaking visitors can still browse the web workbench in Spanish.

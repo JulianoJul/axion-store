@@ -8,26 +8,27 @@
   <link rel="icon" type="image/webp" href="/img/logo.webp">
 </head>
 <body>
-  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <a href="#main-content" class="skip-link" data-i18n="skipLink">Skip to main content</a>
 
   <header class="site-header">
     <div class="container header-inner">
       <a href="#overview" class="brand" aria-label="Axion Store overview">
         <img src="/img/logo.webp" alt="Axion Store" width="91" height="36" fetchpriority="high" class="brand-logo">
         <span class="brand-divider" aria-hidden="true"></span>
-        <span class="brand-label">Analytics Workbench</span>
+        <span class="brand-label" data-i18n="brandLabel">Analytics Workbench</span>
       </a>
 
       <nav class="primary-nav" aria-label="Section navigation">
-        <a href="#overview">Overview</a>
-        <a href="#trends">Trends</a>
-        <a href="#catalog">Catalog</a>
-        <a href="#customers">Customers</a>
-        <a href="#pipeline">Data Pipeline</a>
+        <a href="#overview" data-i18n="navOverview">Overview</a>
+        <a href="#trends" data-i18n="navTrends">Trends</a>
+        <a href="#catalog" data-i18n="navCatalog">Catalog</a>
+        <a href="#customers" data-i18n="navCustomers">Customers</a>
+        <a href="#pipeline" data-i18n="navPipeline">Data Pipeline</a>
       </nav>
 
       <div class="header-controls">
         <span id="runtimeBadge" class="status-tag">Loading</span>
+        <button type="button" id="langToggle" class="btn btn-secondary" aria-label="Switch language to Spanish">ES</button>
         <button type="button" id="themeToggle" class="btn btn-secondary" aria-pressed="false" aria-label="Switch to dark theme">
           Dark theme
         </button>
@@ -37,47 +38,47 @@
 
   <main id="main-content" class="container page-main">
     <div id="loadingState" class="state-panel" role="status" aria-live="polite">
-      <p class="state-title">Loading analytics snapshot</p>
-      <p class="state-copy">Checking live FastAPI backend first, then falling back to the bundled static JSON snapshot.</p>
+      <p class="state-title" data-i18n="loadingTitle">Loading analytics snapshot</p>
+      <p class="state-copy" data-i18n="loadingCopy">Checking live FastAPI backend first, then falling back to the bundled static JSON snapshot.</p>
     </div>
 
     <div id="errorState" class="state-panel state-error" role="alert" hidden>
-      <p class="state-title">Unable to load analytics data</p>
-      <p id="errorMessage" class="state-copy">The analytics endpoint and static snapshot could not be read.</p>
-      <button type="button" id="retryBtn" class="btn btn-primary">Retry load</button>
+      <p class="state-title" data-i18n="errorTitle">Unable to load analytics data</p>
+      <p id="errorMessage" class="state-copy" data-i18n="errorCopy">The analytics endpoint and static snapshot could not be read.</p>
+      <button type="button" id="retryBtn" class="btn btn-primary" data-i18n="retryLoad">Retry load</button>
     </div>
 
     <div id="appContent" hidden>
       <section id="overview" class="section" aria-labelledby="overview-heading">
-        <div class="section-index">01 / Overview</div>
+        <div class="section-index" data-i18n="idxOverview">01 / Overview</div>
         <div class="overview-head">
           <div class="overview-copy">
-            <h1 id="overview-heading">PC hardware analytics and order cleaning ledger</h1>
-            <p id="datasetNotice" class="lead-copy"></p>
+            <h1 id="overview-heading" data-i18n="overviewHeading">PC hardware analytics and order cleaning ledger</h1>
+            <p id="datasetNotice" class="lead-copy" data-i18n="datasetNotice"></p>
             <p id="snapshotMeta" class="meta-line"></p>
           </div>
           <div class="overview-actions" role="group" aria-label="CSV report exports">
-            <button type="button" id="exportProductsBtn" class="btn btn-primary">Export products CSV</button>
-            <button type="button" id="exportCustomersBtn" class="btn btn-secondary">Export customers CSV</button>
-            <a href="https://github.com/JulianoJul/axion-store" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Source repository</a>
+            <button type="button" id="exportProductsBtn" class="btn btn-primary" data-i18n="exportProducts">Export products CSV</button>
+            <button type="button" id="exportCustomersBtn" class="btn btn-secondary" data-i18n="exportCustomers">Export customers CSV</button>
+            <a href="https://github.com/JulianoJul/axion-store" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="sourceRepo">Source repository</a>
           </div>
         </div>
 
         <div class="kpi-layout">
           <article class="kpi-lead">
-            <p class="kpi-label">Net revenue (30 days)</p>
+            <p class="kpi-label" data-i18n="kpiRevenue">Net revenue (30 days)</p>
             <p id="kpiRevenue" class="kpi-hero-value">$0.00</p>
             <div class="kpi-lead-row">
               <div>
-                <p class="kpi-sublabel">Gross profit</p>
+                <p class="kpi-sublabel" data-i18n="kpiProfit">Gross profit</p>
                 <p id="kpiProfit" class="kpi-subvalue">$0.00</p>
               </div>
               <div>
-                <p class="kpi-sublabel">Gross margin</p>
+                <p class="kpi-sublabel" data-i18n="kpiMargin">Gross margin</p>
                 <p id="kpiMargin" class="kpi-subvalue">0.0%</p>
               </div>
               <div>
-                <p class="kpi-sublabel">Average order</p>
+                <p class="kpi-sublabel" data-i18n="kpiAov">Average order</p>
                 <p id="kpiAov" class="kpi-subvalue">$0.00</p>
               </div>
             </div>
@@ -85,27 +86,27 @@
 
           <dl class="kpi-ledger" id="kpiLedger">
             <div class="ledger-cell">
-              <dt>Orders</dt>
+              <dt data-i18n="kpiOrders">Orders</dt>
               <dd id="kpiOrders">0</dd>
             </div>
             <div class="ledger-cell">
-              <dt>Units sold</dt>
+              <dt data-i18n="kpiUnits">Units sold</dt>
               <dd id="kpiUnits">0</dd>
             </div>
             <div class="ledger-cell">
-              <dt>Active shoppers</dt>
+              <dt data-i18n="kpiShoppers">Active shoppers</dt>
               <dd id="kpiShoppers">0</dd>
             </div>
             <div class="ledger-cell">
-              <dt>Product views</dt>
+              <dt data-i18n="kpiViews">Product views</dt>
               <dd id="kpiViews">0</dd>
             </div>
             <div class="ledger-cell">
-              <dt>View to cart</dt>
+              <dt data-i18n="kpiViewToCart">View to cart</dt>
               <dd id="kpiViewToCart">0.0%</dd>
             </div>
             <div class="ledger-cell">
-              <dt>Low stock SKUs</dt>
+              <dt data-i18n="kpiLowStock">Low stock SKUs</dt>
               <dd id="kpiLowStock">0</dd>
             </div>
           </dl>
@@ -113,28 +114,28 @@
       </section>
 
       <section id="trends" class="section" aria-labelledby="trends-heading">
-        <div class="section-index">02 / Trends and Funnel</div>
+        <div class="section-index" data-i18n="idxTrends">02 / Trends and Funnel</div>
         <div class="section-header-row">
-          <h2 id="trends-heading">Daily activity and category revenue</h2>
+          <h2 id="trends-heading" data-i18n="trendsHeading">Daily activity and category revenue</h2>
           <div class="toggle-group" role="group" aria-label="Trend chart metric">
-            <button type="button" class="toggle-btn is-active" data-metric="revenue" aria-pressed="true">Revenue</button>
-            <button type="button" class="toggle-btn" data-metric="orders" aria-pressed="false">Orders</button>
-            <button type="button" class="toggle-btn" data-metric="views" aria-pressed="false">Views</button>
+            <button type="button" class="toggle-btn is-active" data-metric="revenue" aria-pressed="true" data-i18n="metricRevenue">Revenue</button>
+            <button type="button" class="toggle-btn" data-metric="orders" aria-pressed="false" data-i18n="metricOrders">Orders</button>
+            <button type="button" class="toggle-btn" data-metric="views" aria-pressed="false" data-i18n="metricViews">Views</button>
           </div>
         </div>
 
         <div class="two-col-split">
           <div class="panel chart-panel">
             <div class="panel-top">
-              <p class="panel-title">30-day rolling series</p>
-              <p id="chartReadout" class="mono-meta" aria-live="polite">Focus or hover a bar for daily detail.</p>
+              <p class="panel-title" data-i18n="chartTitle">30-day rolling series</p>
+              <p id="chartReadout" class="mono-meta" aria-live="polite" data-i18n="chartHint">Focus or hover a bar for daily detail.</p>
             </div>
             <div id="trendChart" class="chart-frame"></div>
           </div>
 
           <div class="panel">
             <div class="panel-top">
-              <p class="panel-title">Category share and conversion funnel</p>
+              <p class="panel-title" data-i18n="catTitle">Category share and conversion funnel</p>
               <span id="abandonedSummary" class="mono-meta"></span>
             </div>
             <div id="categoryBars" class="bar-ledger"></div>
@@ -144,68 +145,68 @@
       </section>
 
       <section id="catalog" class="section" aria-labelledby="catalog-heading">
-        <div class="section-index">03 / Catalog and Inventory</div>
+        <div class="section-index" data-i18n="idxCatalog">03 / Catalog and Inventory</div>
         <div class="section-header-row">
-          <h2 id="catalog-heading">Product performance and stock cover</h2>
+          <h2 id="catalog-heading" data-i18n="catalogHeading">Product performance and stock cover</h2>
           <p id="catalogCount" class="mono-meta"></p>
         </div>
 
         <form id="catalogFilters" class="filter-bar" aria-label="Filter products">
           <div class="field">
-            <label for="searchInput">Search SKU or product</label>
-            <input type="search" id="searchInput" placeholder="e.g. RTX, SSD, Ryzen" autocomplete="off">
+            <label for="searchInput" data-i18n="filterSearchLabel">Search SKU or product</label>
+            <input type="search" id="searchInput" placeholder="e.g. RTX, SSD, Ryzen" data-i18n-placeholder="filterSearchPlaceholder" autocomplete="off">
           </div>
           <div class="field">
-            <label for="categoryFilter">Category</label>
+            <label for="categoryFilter" data-i18n="filterCategoryLabel">Category</label>
             <select id="categoryFilter">
-              <option value="all">All categories</option>
+              <option value="all" data-i18n="filterAllCategories">All categories</option>
             </select>
           </div>
           <div class="field">
-            <label for="stockFilter">Stock status</label>
+            <label for="stockFilter" data-i18n="filterStockLabel">Stock status</label>
             <select id="stockFilter">
-              <option value="all">All levels</option>
-              <option value="critical">Critical</option>
-              <option value="low">Low</option>
-              <option value="healthy">Healthy</option>
+              <option value="all" data-i18n="filterAllLevels">All levels</option>
+              <option value="critical" data-i18n="stockCritical">Critical</option>
+              <option value="low" data-i18n="stockLow">Low</option>
+              <option value="healthy" data-i18n="stockHealthy">Healthy</option>
             </select>
           </div>
           <div class="field">
-            <label for="sortSelect">Sort by</label>
+            <label for="sortSelect" data-i18n="filterSortLabel">Sort by</label>
             <select id="sortSelect">
-              <option value="revenue_desc">Revenue: high to low</option>
-              <option value="views_desc">Views: high to low</option>
-              <option value="conversion_desc">Conversion: high to low</option>
-              <option value="stock_asc">Stock: lowest first</option>
-              <option value="price_desc">Price: high to low</option>
-              <option value="price_asc">Price: low to high</option>
-              <option value="name_asc">Name: A to Z</option>
+              <option value="revenue_desc" data-i18n="sortRevenueDesc">Revenue: high to low</option>
+              <option value="views_desc" data-i18n="sortViewsDesc">Views: high to low</option>
+              <option value="conversion_desc" data-i18n="sortConversionDesc">Conversion: high to low</option>
+              <option value="stock_asc" data-i18n="sortStockAsc">Stock: lowest first</option>
+              <option value="price_desc" data-i18n="sortPriceDesc">Price: high to low</option>
+              <option value="price_asc" data-i18n="sortPriceAsc">Price: low to high</option>
+              <option value="name_asc" data-i18n="sortNameAsc">Name: A to Z</option>
             </select>
           </div>
           <div class="field field-action">
-            <button type="button" id="resetFiltersBtn" class="btn btn-secondary">Reset filters</button>
+            <button type="button" id="resetFiltersBtn" class="btn btn-secondary" data-i18n="resetFilters">Reset filters</button>
           </div>
         </form>
 
         <div id="catalogEmpty" class="state-panel" hidden>
-          <p class="state-title">No products match the active filters</p>
-          <p class="state-copy">Adjust the search phrase, category, or stock filter to display SKUs.</p>
-          <button type="button" id="emptyResetBtn" class="btn btn-secondary">Clear all filters</button>
+          <p class="state-title" data-i18n="catalogEmptyTitle">No products match the active filters</p>
+          <p class="state-copy" data-i18n="catalogEmptyCopy">Adjust the search phrase, category, or stock filter to display SKUs.</p>
+          <button type="button" id="emptyResetBtn" class="btn btn-secondary" data-i18n="clearAllFilters">Clear all filters</button>
         </div>
 
         <div id="catalogTableWrap" class="table-wrap">
           <table class="data-table">
             <thead>
               <tr>
-                <th scope="col">Product</th>
-                <th scope="col">Category</th>
-                <th scope="col" class="num">Price</th>
-                <th scope="col" class="num">Stock</th>
-                <th scope="col" class="num">Views</th>
-                <th scope="col" class="num">Units</th>
-                <th scope="col" class="num">Conv.</th>
-                <th scope="col" class="num">Revenue</th>
-                <th scope="col">Inspect</th>
+                <th scope="col" data-i18n="thProduct">Product</th>
+                <th scope="col" data-i18n="thCategory">Category</th>
+                <th scope="col" class="num" data-i18n="thPrice">Price</th>
+                <th scope="col" class="num" data-i18n="thStock">Stock</th>
+                <th scope="col" class="num" data-i18n="thViews">Views</th>
+                <th scope="col" class="num" data-i18n="thUnits">Units</th>
+                <th scope="col" class="num" data-i18n="thConv">Conv.</th>
+                <th scope="col" class="num" data-i18n="thRevenue">Revenue</th>
+                <th scope="col" data-i18n="thInspect">Inspect</th>
               </tr>
             </thead>
             <tbody id="catalogBody"></tbody>
@@ -214,37 +215,37 @@
       </section>
 
       <section id="customers" class="section" aria-labelledby="customers-heading">
-        <div class="section-index">04 / Customer RFM Cohorts</div>
+        <div class="section-index" data-i18n="idxCustomers">04 / Customer RFM Cohorts</div>
         <div class="section-header-row">
-          <h2 id="customers-heading">Segment breakdown and account ledger</h2>
+          <h2 id="customers-heading" data-i18n="customersHeading">Segment breakdown and account ledger</h2>
           <div class="toggle-group" role="group" aria-label="Customer segment filter" id="segmentTabs">
-            <button type="button" class="toggle-btn is-active" data-segment="all" aria-pressed="true">All</button>
-            <button type="button" class="toggle-btn" data-segment="vip" aria-pressed="false">VIP</button>
-            <button type="button" class="toggle-btn" data-segment="active" aria-pressed="false">Active</button>
-            <button type="button" class="toggle-btn" data-segment="new" aria-pressed="false">New</button>
-            <button type="button" class="toggle-btn" data-segment="inactive" aria-pressed="false">Inactive</button>
+            <button type="button" class="toggle-btn is-active" data-segment="all" aria-pressed="true" data-i18n="segAll">All</button>
+            <button type="button" class="toggle-btn" data-segment="vip" aria-pressed="false" data-i18n="segVip">VIP</button>
+            <button type="button" class="toggle-btn" data-segment="active" aria-pressed="false" data-i18n="segActive">Active</button>
+            <button type="button" class="toggle-btn" data-segment="new" aria-pressed="false" data-i18n="segNew">New</button>
+            <button type="button" class="toggle-btn" data-segment="inactive" aria-pressed="false" data-i18n="segInactive">Inactive</button>
           </div>
         </div>
 
         <div id="segmentStrip" class="segment-strip"></div>
 
         <div id="customersEmpty" class="state-panel" hidden>
-          <p class="state-title">No customers in this segment</p>
-          <p class="state-copy">Select another RFM cohort tab to review accounts.</p>
+          <p class="state-title" data-i18n="customersEmptyTitle">No customers in this segment</p>
+          <p class="state-copy" data-i18n="customersEmptyCopy">Select another RFM cohort tab to review accounts.</p>
         </div>
 
         <div id="customersTableWrap" class="table-wrap">
           <table class="data-table">
             <thead>
               <tr>
-                <th scope="col">Customer</th>
-                <th scope="col">Country</th>
-                <th scope="col">Segment</th>
-                <th scope="col" class="num">Orders</th>
-                <th scope="col" class="num">Views</th>
-                <th scope="col" class="num">Avg. order</th>
-                <th scope="col" class="num">Total spend</th>
-                <th scope="col" class="num">Recency</th>
+                <th scope="col" data-i18n="thCustomer">Customer</th>
+                <th scope="col" data-i18n="thCountry">Country</th>
+                <th scope="col" data-i18n="thSegment">Segment</th>
+                <th scope="col" class="num" data-i18n="thOrders">Orders</th>
+                <th scope="col" class="num" data-i18n="thViews">Views</th>
+                <th scope="col" class="num" data-i18n="thAov">Avg. order</th>
+                <th scope="col" class="num" data-i18n="thTotalSpend">Total spend</th>
+                <th scope="col" class="num" data-i18n="thRecency">Recency</th>
               </tr>
             </thead>
             <tbody id="customersBody"></tbody>
@@ -253,29 +254,30 @@
       </section>
 
       <section id="pipeline" class="section" aria-labelledby="pipeline-heading">
-        <div class="section-index">05 / Data Pipeline Workbench</div>
+        <div class="section-index" data-i18n="idxPipeline">05 / Data Pipeline Workbench</div>
         <div class="section-header-row">
-          <h2 id="pipeline-heading">Clean, normalize, deduplicate, and quarantine orders</h2>
-          <p class="mono-meta">Dry-run validation works in both live API and static browser modes.</p>
+          <h2 id="pipeline-heading" data-i18n="pipelineHeading">Clean, normalize, deduplicate, and quarantine orders</h2>
+          <p class="mono-meta" data-i18n="pipelineSubtitle">Dry-run validation works in both live API and static browser modes.</p>
         </div>
 
         <div class="workbench-grid">
           <div class="panel">
-            <p class="panel-title">Input dataset</p>
-            <p class="state-copy">Upload a CSV order export (or XLSX when connected to FastAPI), or load the built-in messy sample with duplicate orders, mixed dates, currency symbols, invalid emails, unknown SKUs, and negative quantities.</p>
+            <p class="panel-title" data-i18n="inputTitle">Input dataset</p>
+            <p class="state-copy" data-i18n="inputCopy">Upload a CSV order export (or XLSX when connected to FastAPI), or load the built-in messy sample with duplicate orders, mixed dates, currency symbols, invalid emails, unknown SKUs, and negative quantities.</p>
 
             <div class="field">
-              <label for="csvFileInput">Order file (.csv or .xlsx)</label>
+              <label for="csvFileInput" data-i18n="fileLabel">Order file (.csv or .xlsx)</label>
               <input type="file" id="csvFileInput" accept=".csv,.xlsx">
             </div>
 
             <div class="workbench-actions">
-              <button type="button" id="loadSampleBtn" class="btn btn-secondary">Load messy sample CSV</button>
-              <button type="button" id="runCleanBtn" class="btn btn-primary">Run cleaning pipeline</button>
+              <button type="button" id="loadSampleBtn" class="btn btn-secondary" data-i18n="loadSampleBtn">Load messy sample CSV</button>
+              <button type="button" id="runCleanBtn" class="btn btn-primary" data-i18n="runCleanBtn">Run cleaning pipeline</button>
+              <button type="button" id="commitIngestBtn" class="btn btn-secondary" hidden disabled data-i18n="commitIngestBtn">Commit to SQLite</button>
             </div>
 
             <div class="field">
-              <label for="csvPreviewText">CSV preview or paste area</label>
+              <label for="csvPreviewText" data-i18n="previewLabel">CSV preview or paste area</label>
               <textarea id="csvPreviewText" rows="7" placeholder="Order ID,order date,Customer Email,PRODUCT SKU,Qty,Unit Price,Discount,Status"></textarea>
             </div>
             <p id="pipelineFeedback" class="meta-line" role="status" aria-live="polite"></p>
@@ -283,76 +285,79 @@
 
           <div class="panel">
             <div class="panel-top">
-              <p class="panel-title">Validation summary</p>
+              <p class="panel-title" data-i18n="summaryTitle">Validation summary</p>
               <div class="export-inline">
-                <button type="button" id="downloadCleanedBtn" class="btn btn-secondary" disabled>Download cleaned CSV</button>
-                <button type="button" id="downloadQuarantineBtn" class="btn btn-secondary" disabled>Download quarantine CSV</button>
+                <button type="button" id="downloadCleanedBtn" class="btn btn-secondary" disabled data-i18n="downloadCleaned">Download cleaned CSV</button>
+                <button type="button" id="downloadQuarantineBtn" class="btn btn-secondary" disabled data-i18n="downloadQuarantine">Download quarantine CSV</button>
               </div>
             </div>
 
             <div id="cleanEmpty" class="clean-empty">
-              <p class="state-title">No validation run yet</p>
-              <p class="state-copy">Load the messy sample or choose a CSV file, then run the cleaning pipeline to inspect normalized records and quarantined errors.</p>
+              <p class="state-title" data-i18n="cleanEmptyTitle">No validation run yet</p>
+              <p class="state-copy" data-i18n="cleanEmptyCopy">Load the messy sample or choose a CSV file, then run the cleaning pipeline to inspect normalized records and quarantined errors.</p>
             </div>
 
             <div id="cleanResults" hidden>
               <dl class="clean-stats">
-                <div><dt>Rows read</dt><dd id="statRead">0</dd></div>
-                <div><dt>Accepted</dt><dd id="statAccepted">0</dd></div>
-                <div><dt>Deduplicated</dt><dd id="statDedup">0</dd></div>
-                <div><dt>Quarantined</dt><dd id="statRejected">0</dd></div>
+                <div><dt data-i18n="statRead">Rows read</dt><dd id="statRead">0</dd></div>
+                <div><dt data-i18n="statAccepted">Accepted</dt><dd id="statAccepted">0</dd></div>
+                <div><dt data-i18n="statDedup">Deduplicated</dt><dd id="statDedup">0</dd></div>
+                <div><dt data-i18n="statRejected">Quarantined</dt><dd id="statRejected">0</dd></div>
               </dl>
-
-              <h3 class="subtable-heading">Quarantined rows (exact validation reasons)</h3>
-              <div class="table-wrap compact-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th scope="col" class="num">Row</th>
-                      <th scope="col">Field</th>
-                      <th scope="col">Reason</th>
-                    </tr>
-                  </thead>
-                  <tbody id="quarantineBody"></tbody>
-                </table>
-              </div>
-
-              <h3 class="subtable-heading">Normalized accepted rows</h3>
-              <div class="table-wrap compact-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Order</th>
-                      <th scope="col">Date</th>
-                      <th scope="col">Email</th>
-                      <th scope="col">SKU</th>
-                      <th scope="col" class="num">Qty</th>
-                      <th scope="col" class="num">Total</th>
-                      <th scope="col">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody id="cleanedBody"></tbody>
-                </table>
-              </div>
+              <p class="state-copy" data-i18n="tablesHint">Full quarantined errors and normalized accepted rows are displayed below.</p>
             </div>
           </div>
         </div>
 
+        <div id="cleanTablesPanel" class="audit-block" hidden>
+          <h3 class="subtable-heading" data-i18n="quarantineHeading">Quarantined rows (exact validation reasons)</h3>
+          <div class="table-wrap compact-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="num" data-i18n="thRow">Row</th>
+                  <th scope="col" data-i18n="thField">Field</th>
+                  <th scope="col" data-i18n="thReason">Reason</th>
+                </tr>
+              </thead>
+              <tbody id="quarantineBody"></tbody>
+            </table>
+          </div>
+
+          <h3 class="subtable-heading" data-i18n="acceptedHeading">Normalized accepted rows</h3>
+          <div class="table-wrap compact-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="thOrder">Order</th>
+                  <th scope="col" data-i18n="thDate">Date</th>
+                  <th scope="col" data-i18n="thEmail">Email</th>
+                  <th scope="col">SKU</th>
+                  <th scope="col" class="num" data-i18n="thQty">Qty</th>
+                  <th scope="col" class="num" data-i18n="thTotal">Total</th>
+                  <th scope="col" data-i18n="thStatus">Status</th>
+                </tr>
+              </thead>
+              <tbody id="cleanedBody"></tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="audit-block">
-          <h3 class="subtable-heading">Recent ingestion audit runs</h3>
+          <h3 class="subtable-heading" data-i18n="auditHeading">Recent ingestion audit runs</h3>
           <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
                   <th scope="col">ID</th>
-                  <th scope="col">Filename</th>
+                  <th scope="col" data-i18n="thFilename">Filename</th>
                   <th scope="col">SHA-256</th>
-                  <th scope="col" class="num">Read</th>
-                  <th scope="col" class="num">Accepted</th>
-                  <th scope="col" class="num">Dedup.</th>
-                  <th scope="col" class="num">Rejected</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Timestamp</th>
+                  <th scope="col" class="num" data-i18n="thRead">Read</th>
+                  <th scope="col" class="num" data-i18n="thAccepted">Accepted</th>
+                  <th scope="col" class="num" data-i18n="thDedup">Dedup.</th>
+                  <th scope="col" class="num" data-i18n="thRejected">Rejected</th>
+                  <th scope="col" data-i18n="thStatus">Status</th>
+                  <th scope="col" data-i18n="thTimestamp">Timestamp</th>
                 </tr>
               </thead>
               <tbody id="auditBody"></tbody>
@@ -365,11 +370,11 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>Axion Store v2.0 by Juliano Cardona. Synthetic PC hardware dataset for analytics and automation demonstration.</p>
+      <p data-i18n="footerCopy">Axion Store v2.0 by Juliano Cardona. Synthetic PC hardware dataset for analytics and automation demonstration.</p>
       <div class="footer-links">
-        <a href="https://portfolio.julianocardona.workers.dev" target="_blank" rel="noopener noreferrer">Portfolio</a>
-        <a href="https://github.com/JulianoJul/axion-store" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://github.com/JulianoJul/axion-store/blob/main/DOCUMENTATION.md" target="_blank" rel="noopener noreferrer">Documentation</a>
+        <a href="https://portfolio.julianocardona.workers.dev" target="_blank" rel="noopener noreferrer" data-i18n="footerPortfolio">Portfolio</a>
+        <a href="https://github.com/JulianoJul/axion-store" target="_blank" rel="noopener noreferrer" data-i18n="footerGithub">GitHub</a>
+        <a href="https://github.com/JulianoJul/axion-store/blob/main/DOCUMENTATION.md" target="_blank" rel="noopener noreferrer" data-i18n="footerDocs">Documentation</a>
       </div>
     </div>
   </footer>
@@ -380,7 +385,7 @@
         <p id="dialogSku" class="mono-meta"></p>
         <h2 id="dialogTitle">Product details</h2>
       </div>
-      <button type="button" id="closeDialogBtn" class="btn btn-secondary" aria-label="Close product details">Close</button>
+      <button type="button" id="closeDialogBtn" class="btn btn-secondary" aria-label="Close product details" data-i18n="closeBtn">Close</button>
     </div>
     <div id="dialogBody" class="dialog-body"></div>
   </dialog>

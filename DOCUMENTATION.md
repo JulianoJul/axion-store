@@ -78,7 +78,7 @@ Connections enable `PRAGMA journal_mode=WAL;`, `PRAGMA foreign_keys=ON;`, and `P
 
 Implemented identically in `src/axion/pipeline/ingest.py` (supports `.csv` and `.xlsx` via `openpyxl`) and `web/src/cleaner.ts` (supports `.csv` directly in static browser hosting):
 
-1. **Header Aliasing:** Normalizes casing, spacing, punctuation, and English/Spanish aliases (`Order ID` / `id_pedido` -> `order_code`, `order date` / `fecha` -> `order_date`, `PRODUCT SKU` -> `sku`, `Qty` / `cantidad` -> `quantity`, `Unit Price` / `precio` -> `unit_price`, etc.).
+1. **Header Aliasing:** Normalizes casing, spacing, punctuation, and common English aliases (`Order ID` -> `order_code`, `order date` -> `order_date`, `PRODUCT SKU` -> `sku`, `Qty` -> `quantity`, `Unit Price` -> `unit_price`, etc.).
 2. **Date Normalization:** Accepts `YYYY-MM-DD`, `MM/DD/YYYY`, `YYYY/MM/DD`, `DD-MM-YYYY`, and ISO timestamps; rejects invalid calendar dates (e.g., `not-a-date`).
 3. **Monetary Parsing:** Strips `$`, commas, and surrounding whitespace; rejects negative values; clamps line discount at line gross total.
 4. **Validation & Quarantine:** Rejects missing order codes, invalid emails, unknown SKUs, non-integer or `<= 0` quantities, and unsupported statuses. Rejected rows are preserved with exact `row_number`, `field`, `reason`, and `raw_values`, and persisted to `reports/quarantine/quarantine_<name>.csv` on live writes.
@@ -197,7 +197,7 @@ Verifies 8 invariants and exits non-zero on failure:
 ## 10. Frontend Dual-Runtime & Exports
 
 The Vite + TypeScript frontend (`web/`) runs identically in two modes:
-- **Live FastAPI mode:** Detects `/api/v1/snapshot` within 2.2s, runs dry-run `.csv`/`.xlsx` validation through FastAPI, and labels the header `Live FastAPI`.
+- **Live FastAPI mode:** Detects `/api/v1/snapshot` (verifying `application/json` and expected schema keys) within 2.2s, runs dry-run or live commit (`Commit to SQLite`) `.csv`/`.xlsx` ingestion through FastAPI, refreshes KPIs and audit logs in place, and labels the header `Live FastAPI`.
 - **Static Snapshot mode:** Falls back cleanly to `/data/analytics_snapshot.json` for Cloudflare Workers Static Assets, runs the browser-side CSV cleaning engine (`web/src/cleaner.ts`), and labels the header `Static snapshot`.
 
 Generated export artifacts from `uv run axion export` (written to `reports/`):

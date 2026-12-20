@@ -9,17 +9,30 @@ function formatMetric(metric: TrendMetric, value: number): string {
   return new Intl.NumberFormat("en-US").format(value);
 }
 
+export interface ChartLabels {
+  peak: string;
+  orders: string;
+  views: string;
+}
+
+const DEFAULT_CHART_LABELS: ChartLabels = {
+  peak: "Peak",
+  orders: "orders",
+  views: "views"
+};
+
 // Inline SVG bars avoid third-party chart bundles and support keyboard focus per day.
 export function renderTrendChart(
   container: HTMLElement,
   series: DailyTrendPoint[],
   metric: TrendMetric,
-  readoutEl: HTMLElement
+  readoutEl: HTMLElement,
+  labels: ChartLabels = DEFAULT_CHART_LABELS
 ): void {
   const width = 680;
   const height = 240;
   const padLeft = 56;
-  const padRight = 16;
+  const padRight = 32;
   const padTop = 18;
   const padBottom = 34;
   const plotW = width - padLeft - padRight;
@@ -71,7 +84,7 @@ export function renderTrendChart(
     rect.setAttribute("class", "chart-bar");
     rect.setAttribute("tabindex", "0");
     rect.setAttribute("role", "button");
-    const summaryText = `${point.date}: ${formatMetric(metric, val)} (${point.orders} orders, ${point.views} views)`;
+    const summaryText = `${point.date}: ${formatMetric(metric, val)} (${point.orders} ${labels.orders}, ${point.views} ${labels.views})`;
     rect.setAttribute("aria-label", summaryText);
 
     const show = () => {
@@ -80,6 +93,12 @@ export function renderTrendChart(
     rect.addEventListener("mouseenter", show);
     rect.addEventListener("focus", show);
     rect.addEventListener("click", show);
+    rect.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        show();
+      }
+    });
 
     svg.appendChild(rect);
 
@@ -97,7 +116,7 @@ export function renderTrendChart(
   container.replaceChildren(svg);
   const peak = series.reduce((best, cur) => (cur[metric] > best[metric] ? cur : best), series[0]);
   if (peak) {
-    readoutEl.textContent = `Peak ${peak.date}: ${formatMetric(metric, peak[metric])}`;
+    readoutEl.textContent = `${labels.peak} ${peak.date}: ${formatMetric(metric, peak[metric])}`;
   }
 }
 

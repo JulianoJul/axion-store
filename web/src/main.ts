@@ -4,6 +4,7 @@ import "./styles/app.css";
 import { renderCategoryBars, renderTrendChart, type TrendMetric } from "./charts";
 import { cleanCsvText } from "./cleaner";
 import { serializeCsv, triggerCsvDownload } from "./csv";
+import { t, type Locale, type TranslationKey } from "./i18n";
 import type { AnalyticsSnapshot, CleaningReport, ProductMetric, SegmentName } from "./types";
 
 const moneyFmt = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
@@ -12,6 +13,7 @@ const intFmt = new Intl.NumberFormat("en-US");
 interface AppState {
   snapshot: AnalyticsSnapshot | null;
   liveMode: boolean;
+  locale: Locale;
   trendMetric: TrendMetric;
   segment: "all" | SegmentName;
   lastCleanReport: CleaningReport | null;
@@ -22,6 +24,7 @@ interface AppState {
 const state: AppState = {
   snapshot: null,
   liveMode: false,
+  locale: "en",
   trendMetric: "revenue",
   segment: "all",
   lastCleanReport: null,
@@ -35,13 +38,17 @@ function el<T extends HTMLElement>(id: string): T {
   return node as T;
 }
 
+function tr(key: TranslationKey): string {
+  return t(state.locale, key);
+}
+
 function setTheme(theme: "light" | "dark"): void {
   document.documentElement.setAttribute("data-theme", theme);
   const toggle = el<HTMLButtonElement>("themeToggle");
   const isDark = theme === "dark";
-  toggle.textContent = isDark ? "Light theme" : "Dark theme";
+  toggle.textContent = isDark ? tr("themeLight") : tr("themeDark");
   toggle.setAttribute("aria-pressed", String(isDark));
-  toggle.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+  toggle.setAttribute("aria-label", isDark ? tr("themeToLightAria") : tr("themeToDarkAria"));
   try {
     localStorage.setItem("axion_theme", theme);
   } catch {
@@ -59,10 +66,65 @@ function initTheme(): void {
   setTheme(saved === "dark" ? "dark" : "light");
 }
 
+function applyStaticTranslations(): void {
+  document.documentElement.lang = state.locale;
+  document.title = tr("docTitle");
+  document.querySelectorAll<HTMLElement>("[data-i18n]").forEach((node) => {
+    const key = node.dataset.i18n as TranslationKey;
+    node.textContent = tr(key);
+  });
+  document.querySelectorAll<HTMLInputElement>("[data-i18n-placeholder]").forEach((node) => {
+    const key = node.dataset.i18nPlaceholder as TranslationKey;
+    node.placeholder = tr(key);
+  });
+  const langToggle = el<HTMLButtonElement>("langToggle");
+  langToggle.textContent = tr("langToggleLabel");
+  langToggle.setAttribute("aria-label", tr("langToggleAria"));
+  el<HTMLButtonElement>("closeDialogBtn").setAttribute("aria-label", tr("closeDialogAria"));
+  const currentTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  setTheme(currentTheme);
+  if (!state.snapshot) {
+    el("runtimeBadge").textContent = tr("runtimeLoading");
+  }
+}
+
+function setLocale(locale: Locale): void {
+  state.locale = locale;
+  try {
+    localStorage.setItem("axion_lang", locale);
+  } catch {
+    void 0;
+  }
+  applyStaticTranslations();
+  if (state.snapshot) {
+    renderSnapshot(state.snapshot);
+  }
+  if (state.lastCleanReport) {
+    renderCleanReport(state.lastCleanReport);
+  }
+}
+
+function initLocale(): void {
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem("axion_lang");
+  } catch {
+    saved = null;
+  }
+  state.locale = saved === "es" ? "es" : "en";
+  applyStaticTranslations();
+}
+
 function stockBadgeClass(status: ProductMetric["stock_status"]): string {
   if (status === "critical") return "tag tag-danger";
   if (status === "low") return "tag tag-warn";
   return "tag tag-ok";
+}
+
+function localizedStock(status: ProductMetric["stock_status"]): string {
+  if (status === "critical") return tr("stockCritical").toLowerCase();
+  if (status === "low") return tr("stockLow").toLowerCase();
+  return tr("stockHealthy").toLowerCase();
 }
 
 function segmentBadgeClass(seg: string): string {
@@ -71,10 +133,18 @@ function segmentBadgeClass(seg: string): string {
   return "tag tag-neutral";
 }
 
+function localizedSegment(seg: string): string {
+  if (seg === "vip") return tr("segVip").toUpperCase();
+  if (seg === "active") return tr("segActive").toUpperCase();
+  if (seg === "new") return tr("segNew").toUpperCase();
+  if (seg === "inactive") return tr("segInactive").toUpperCase();
+  return seg.toUpperCase();
+}
+
 function renderOverview(snap: AnalyticsSnapshot): void {
-  el("datasetNotice").textContent = snap.metadata.dataset_notice;
-  el("snapshotMeta").textContent = `Engine: ${snap.metadata.database_engine} | Schema v${snap.metadata.schema_version} | Generated: ${snap.metadata.generated_at}`;
-  el("runtimeBadge").textContent = state.liveMode ? "Live FastAPI" : "Static snapshot";
+  el("datasetNotice").textContent = tr("datasetNotice");
+  el("snapshotMeta").textContent = `${tr("metaEngine")}: ${snap.metadata.database_engine} | ${tr("metaSchema")} v${snap.metadata.schema_version} | ${tr("metaGenerated")}: ${snap.metadata.generated_at}`;
+  el("runtimeBadge").textContent = state.liveMode ? tr("runtimeLive") : tr("runtimeStatic");
 
   el("kpiRevenue").textContent = moneyFmt.format(snap.kpis.total_revenue);
   el("kpiProfit").textContent = moneyFmt.format(snap.kpis.gross_profit);
@@ -86,19 +156,23 @@ function renderOverview(snap: AnalyticsSnapshot): void {
   el("kpiShoppers").textContent = `${intFmt.format(snap.kpis.active_shoppers)} / ${intFmt.format(snap.kpis.total_customers)}`;
   el("kpiViews").textContent = intFmt.format(snap.kpis.total_views);
   el("kpiViewToCart").textContent = `${snap.kpis.view_to_cart_rate.toFixed(1)}%`;
-  el("kpiLowStock").textContent = `${snap.kpis.low_stock_products} (${snap.kpis.critical_stock_products} crit.)`;
+  el("kpiLowStock").textContent = `${snap.kpis.low_stock_products} (${snap.kpis.critical_stock_products} ${tr("kpiCritSuffix")})`;
 }
 
 function renderTrends(snap: AnalyticsSnapshot): void {
-  renderTrendChart(el("trendChart"), snap.daily_trend, state.trendMetric, el("chartReadout"));
+  renderTrendChart(el("trendChart"), snap.daily_trend, state.trendMetric, el("chartReadout"), {
+    peak: tr("chartPeak"),
+    orders: tr("chartOrdersUnit"),
+    views: tr("chartViewsUnit")
+  });
   renderCategoryBars(el("categoryBars"), snap.categories);
-  el("abandonedSummary").textContent = `${snap.kpis.abandoned_carts} abandoned (${moneyFmt.format(snap.kpis.abandoned_value)})`;
+  el("abandonedSummary").textContent = `${snap.kpis.abandoned_carts} ${tr("abandonedLabel")} (${moneyFmt.format(snap.kpis.abandoned_value)})`;
 
   const funnel = el("funnelSummary");
   const steps = [
-    ["Views", intFmt.format(snap.kpis.total_views)],
-    ["Cart adds", `${intFmt.format(snap.kpis.total_cart_adds)} (${snap.kpis.view_to_cart_rate.toFixed(1)}%)`],
-    ["Units sold", `${intFmt.format(snap.kpis.units_sold)} (${snap.kpis.cart_to_order_rate.toFixed(1)}%)`]
+    [tr("funnelViews"), intFmt.format(snap.kpis.total_views)],
+    [tr("funnelCartAdds"), `${intFmt.format(snap.kpis.total_cart_adds)} (${snap.kpis.view_to_cart_rate.toFixed(1)}%)`],
+    [tr("funnelUnitsSold"), `${intFmt.format(snap.kpis.units_sold)} (${snap.kpis.cart_to_order_rate.toFixed(1)}%)`]
   ];
   funnel.replaceChildren(
     ...steps.map(([label, value]) => {
@@ -120,7 +194,7 @@ function populateCategoryOptions(snap: AnalyticsSnapshot): void {
   const current = select.value || "all";
   const allOpt = document.createElement("option");
   allOpt.value = "all";
-  allOpt.textContent = "All categories";
+  allOpt.textContent = tr("filterAllCategories");
   const opts = snap.categories.map((cat) => {
     const opt = document.createElement("option");
     opt.value = cat.slug;
@@ -150,22 +224,22 @@ function openProductDialog(product: ProductMetric, trigger: HTMLElement): void {
   const heroMeta = document.createElement("div");
   const sub = document.createElement("p");
   sub.className = "state-copy";
-  sub.textContent = `Subcategory: ${product.subcategory}. Margin per unit: ${moneyFmt.format(product.unit_price - product.unit_cost)}.`;
+  sub.textContent = `${tr("dialogSubcategory")}: ${product.subcategory}. ${tr("dialogMarginUnit")}: ${moneyFmt.format(product.unit_price - product.unit_cost)}.`;
   const tag = document.createElement("span");
   tag.className = stockBadgeClass(product.stock_status);
-  tag.textContent = `Stock ${product.stock_status}: ${product.stock_qty} units (reorder ${product.reorder_point})`;
+  tag.textContent = `${tr("dialogStock")} ${localizedStock(product.stock_status)}: ${product.stock_qty} ${tr("dialogUnitsReorder")} ${product.reorder_point})`;
   heroMeta.append(sub, tag);
   hero.append(img, heroMeta);
 
   const metrics = document.createElement("dl");
   metrics.className = "dialog-metrics";
   const entries = [
-    ["Unit price", moneyFmt.format(product.unit_price)],
-    ["Unit cost", moneyFmt.format(product.unit_cost)],
-    ["Revenue", moneyFmt.format(product.revenue)],
-    ["Gross profit", moneyFmt.format(product.gross_profit)],
-    ["Views / Cart", `${product.views} / ${product.cart_adds}`],
-    ["Days of cover", product.days_of_cover >= 999 ? "No velocity" : `${product.days_of_cover.toFixed(1)} d`]
+    [tr("dialogUnitPrice"), moneyFmt.format(product.unit_price)],
+    [tr("dialogUnitCost"), moneyFmt.format(product.unit_cost)],
+    [tr("thRevenue"), moneyFmt.format(product.revenue)],
+    [tr("dialogGrossProfit"), moneyFmt.format(product.gross_profit)],
+    [tr("dialogViewsCart"), `${product.views} / ${product.cart_adds}`],
+    [tr("dialogDaysCover"), product.days_of_cover >= 999 ? tr("dialogNoVelocity") : `${product.days_of_cover.toFixed(1)} d`]
   ];
   metrics.append(
     ...entries.map(([k, v]) => {
@@ -210,7 +284,7 @@ function renderCatalog(snap: AnalyticsSnapshot): void {
   };
   items = [...items].sort(sorters[sort] ?? sorters.revenue_desc);
 
-  el("catalogCount").textContent = `Showing ${items.length} of ${snap.products.length} SKUs`;
+  el("catalogCount").textContent = `${tr("showingPrefix")} ${items.length} ${tr("showingMid")} ${snap.products.length} ${tr("showingSuffix")}`;
   const empty = el("catalogEmpty");
   const wrap = el("catalogTableWrap");
   if (items.length === 0) {
@@ -224,7 +298,7 @@ function renderCatalog(snap: AnalyticsSnapshot): void {
   const body = el("catalogBody");
   body.replaceChildren(
     ...items.map((p) => {
-      const tr = document.createElement("tr");
+      const trEl = document.createElement("tr");
 
       const prodTd = document.createElement("td");
       const wrapDiv = document.createElement("div");
@@ -258,7 +332,7 @@ function renderCatalog(snap: AnalyticsSnapshot): void {
       stockTd.className = "num";
       const stockTag = document.createElement("span");
       stockTag.className = stockBadgeClass(p.stock_status);
-      stockTag.textContent = `${p.stock_qty} ${p.stock_status}`;
+      stockTag.textContent = `${p.stock_qty} ${localizedStock(p.stock_status)}`;
       stockTd.appendChild(stockTag);
 
       const viewsTd = document.createElement("td");
@@ -281,13 +355,13 @@ function renderCatalog(snap: AnalyticsSnapshot): void {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn btn-secondary btn-compact";
-      btn.textContent = "Details";
-      btn.setAttribute("aria-label", `Inspect ${p.name}`);
+      btn.textContent = tr("detailsBtn");
+      btn.setAttribute("aria-label", `${tr("inspectAriaPrefix")} ${p.name}`);
       btn.addEventListener("click", () => openProductDialog(p, btn));
       actionTd.appendChild(btn);
 
-      tr.append(prodTd, catTd, priceTd, stockTd, viewsTd, unitsTd, convTd, revTd, actionTd);
-      return tr;
+      trEl.append(prodTd, catTd, priceTd, stockTd, viewsTd, unitsTd, convTd, revTd, actionTd);
+      return trEl;
     })
   );
 }
@@ -300,10 +374,10 @@ function renderCustomers(snap: AnalyticsSnapshot): void {
       card.className = "segment-card";
       const name = document.createElement("p");
       name.className = "segment-name";
-      name.textContent = `${seg.segment.toUpperCase()} (${seg.share_pct.toFixed(1)}%)`;
+      name.textContent = `${localizedSegment(seg.segment)} (${seg.share_pct.toFixed(1)}%)`;
       const count = document.createElement("p");
       count.className = "segment-count";
-      count.textContent = `${seg.customers} accounts`;
+      count.textContent = `${seg.customers} ${tr("accountsSuffix")}`;
       const rev = document.createElement("p");
       rev.className = "segment-rev";
       rev.textContent = moneyFmt.format(seg.revenue);
@@ -325,7 +399,7 @@ function renderCustomers(snap: AnalyticsSnapshot): void {
 
   el("customersBody").replaceChildren(
     ...items.map((c) => {
-      const tr = document.createElement("tr");
+      const trEl = document.createElement("tr");
       const nameTd = document.createElement("td");
       const pName = document.createElement("p");
       pName.className = "product-name";
@@ -341,7 +415,7 @@ function renderCustomers(snap: AnalyticsSnapshot): void {
       const segTd = document.createElement("td");
       const tag = document.createElement("span");
       tag.className = segmentBadgeClass(c.segment);
-      tag.textContent = c.segment.toUpperCase();
+      tag.textContent = localizedSegment(c.segment);
       segTd.appendChild(tag);
 
       const ordTd = document.createElement("td");
@@ -362,10 +436,10 @@ function renderCustomers(snap: AnalyticsSnapshot): void {
 
       const recTd = document.createElement("td");
       recTd.className = "num";
-      recTd.textContent = c.orders_count > 0 ? `${c.recency_days} d` : "None";
+      recTd.textContent = c.orders_count > 0 ? `${c.recency_days} d` : tr("recencyNone");
 
-      tr.append(nameTd, countryTd, segTd, ordTd, viewTd, aovTd, spendTd, recTd);
-      return tr;
+      trEl.append(nameTd, countryTd, segTd, ordTd, viewTd, aovTd, spendTd, recTd);
+      return trEl;
     })
   );
 }
@@ -373,7 +447,7 @@ function renderCustomers(snap: AnalyticsSnapshot): void {
 function renderAudit(snap: AnalyticsSnapshot): void {
   el("auditBody").replaceChildren(
     ...snap.ingestion_runs.map((run) => {
-      const tr = document.createElement("tr");
+      const trEl = document.createElement("tr");
       const vals = [
         String(run.id),
         run.filename,
@@ -401,9 +475,9 @@ function renderAudit(snap: AnalyticsSnapshot): void {
         } else {
           td.textContent = v;
         }
-        tr.appendChild(td);
+        trEl.appendChild(td);
       });
-      return tr;
+      return trEl;
     })
   );
 }
@@ -412,6 +486,7 @@ function renderCleanReport(report: CleaningReport): void {
   state.lastCleanReport = report;
   el("cleanEmpty").hidden = true;
   el("cleanResults").hidden = false;
+  el("cleanTablesPanel").hidden = false;
 
   el("statRead").textContent = String(report.rows_read);
   el("statAccepted").textContent = String(report.rows_accepted);
@@ -423,16 +498,16 @@ function renderCleanReport(report: CleaningReport): void {
 
   const qBody = el("quarantineBody");
   if (report.rejected_rows.length === 0) {
-    const tr = document.createElement("tr");
+    const trEl = document.createElement("tr");
     const td = document.createElement("td");
     td.colSpan = 3;
-    td.textContent = "Zero quarantined rows.";
-    tr.appendChild(td);
-    qBody.replaceChildren(tr);
+    td.textContent = tr("zeroQuarantined");
+    trEl.appendChild(td);
+    qBody.replaceChildren(trEl);
   } else {
     qBody.replaceChildren(
       ...report.rejected_rows.map((item) => {
-        const tr = document.createElement("tr");
+        const trEl = document.createElement("tr");
         const rTd = document.createElement("td");
         rTd.className = "num";
         rTd.textContent = String(item.row_number);
@@ -443,28 +518,29 @@ function renderCleanReport(report: CleaningReport): void {
         fTd.appendChild(fTag);
         const mTd = document.createElement("td");
         mTd.textContent = item.reason;
-        tr.append(rTd, fTd, mTd);
-        return tr;
+        trEl.append(rTd, fTd, mTd);
+        return trEl;
       })
     );
   }
 
   const cBody = el("cleanedBody");
   if (report.valid_rows.length === 0) {
-    const tr = document.createElement("tr");
+    const trEl = document.createElement("tr");
     const td = document.createElement("td");
     td.colSpan = 7;
-    td.textContent = "No valid rows accepted.";
-    tr.appendChild(td);
-    cBody.replaceChildren(tr);
+    td.textContent = tr("zeroAccepted");
+    trEl.appendChild(td);
+    cBody.replaceChildren(trEl);
   } else {
     cBody.replaceChildren(
       ...report.valid_rows.map((row) => {
-        const tr = document.createElement("tr");
+        const trEl = document.createElement("tr");
         const cells = [row.order_code, row.order_date, row.customer_email, row.sku, String(row.quantity), moneyFmt.format(row.line_total), row.status];
         cells.forEach((value, idx) => {
           const td = document.createElement("td");
           if (idx === 4 || idx === 5) td.className = "num";
+          if (idx === 0 || idx === 1 || idx === 3 || idx === 6) td.classList.add("cell-nowrap");
           if (idx === 0 || idx === 3) {
             const span = document.createElement("span");
             span.className = "mono-meta";
@@ -473,34 +549,57 @@ function renderCleanReport(report: CleaningReport): void {
           } else {
             td.textContent = value;
           }
-          tr.appendChild(td);
+          trEl.appendChild(td);
         });
-        return tr;
+        return trEl;
       })
     );
   }
 }
 
-async function runCleaningPipeline(): Promise<void> {
+// Route dry-run validation to FastAPI when live or browser CSV engine when static; only live mode may commit to SQLite.
+async function executeIngest(dryRun: boolean): Promise<void> {
   const snap = state.snapshot;
   if (!snap) return;
   const feedback = el("pipelineFeedback");
   const textarea = el<HTMLTextAreaElement>("csvPreviewText");
+  const commitBtn = el<HTMLButtonElement>("commitIngestBtn");
+  const isXlsx = Boolean(state.uploadedFile && state.uploadedFile.name.toLowerCase().endsWith(".xlsx"));
 
-  if (state.liveMode && state.uploadedFile && state.uploadedFile.name.toLowerCase().endsWith(".xlsx")) {
-    feedback.textContent = "Uploading XLSX file to FastAPI dry-run validator...";
+  if (!dryRun && !state.liveMode) {
+    feedback.textContent = tr("msgCommitRequiresLive");
+    return;
+  }
+
+  if (isXlsx && state.uploadedFile) {
+    if (!state.liveMode) {
+      feedback.textContent = `${state.uploadedFile.name}: ${tr("msgXlsxRequiresLive")}`;
+      return;
+    }
+    feedback.textContent = dryRun ? tr("msgUploadingXlsx") : tr("msgCommittingXlsx");
     const form = new FormData();
     form.append("file", state.uploadedFile);
     try {
-      const resp = await fetch("/api/v1/ingest?dry_run=true", { method: "POST", body: form });
+      const resp = await fetch(`/api/v1/ingest?dry_run=${String(dryRun)}`, { method: "POST", body: form });
       if (!resp.ok) {
         const errBody = await resp.json().catch(() => ({ detail: resp.statusText }));
         feedback.textContent = `Validation failed: ${errBody.detail ?? resp.statusText}`;
         return;
       }
       const report = (await resp.json()) as CleaningReport;
+      if (report.rows_read === 0) {
+        feedback.textContent = tr("msgNoXlsxRows");
+        return;
+      }
       renderCleanReport(report);
-      feedback.textContent = `Validated ${report.filename} via FastAPI dry-run (${report.rows_accepted} accepted, ${report.rows_deduplicated} deduplicated, ${report.rows_rejected} quarantined).`;
+      if (dryRun) {
+        commitBtn.disabled = report.rows_accepted === 0;
+        feedback.textContent = `${tr("msgValidatedLive")}: ${report.filename} (${report.rows_accepted} ${tr("statAccepted").toLowerCase()}, ${report.rows_deduplicated} ${tr("statDedup").toLowerCase()}, ${report.rows_rejected} ${tr("statRejected").toLowerCase()}).`;
+      } else {
+        commitBtn.disabled = true;
+        await refreshLiveSnapshot();
+        feedback.textContent = `${tr("msgCommitted")}: ${report.orders_inserted ?? 0} (${report.filename}, ${report.rows_rejected} ${tr("statRejected").toLowerCase()}).`;
+      }
       return;
     } catch (err) {
       feedback.textContent = `Request failed: ${err instanceof Error ? err.message : "network error"}`;
@@ -510,7 +609,7 @@ async function runCleaningPipeline(): Promise<void> {
 
   const rawText = textarea.value.trim();
   if (!rawText) {
-    feedback.textContent = "Load the messy sample CSV, upload a file, or paste CSV rows first.";
+    feedback.textContent = tr("msgNeedInput");
     return;
   }
 
@@ -520,25 +619,73 @@ async function runCleaningPipeline(): Promise<void> {
     const form = new FormData();
     form.append("file", new Blob([rawText], { type: "text/csv" }), fileName);
     try {
-      const resp = await fetch("/api/v1/ingest?dry_run=true", { method: "POST", body: form });
-      if (resp.ok) {
-        const report = (await resp.json()) as CleaningReport;
-        renderCleanReport(report);
-        feedback.textContent = `Validated ${report.filename} via FastAPI dry-run (${report.rows_accepted} accepted, ${report.rows_deduplicated} deduplicated, ${report.rows_rejected} quarantined).`;
+      const resp = await fetch(`/api/v1/ingest?dry_run=${String(dryRun)}`, { method: "POST", body: form });
+      if (!resp.ok) {
+        const errBody = await resp.json().catch(() => ({ detail: resp.statusText }));
+        feedback.textContent = `Validation failed: ${errBody.detail ?? resp.statusText}`;
         return;
       }
+      const report = (await resp.json()) as CleaningReport;
+      if (report.rows_read === 0) {
+        commitBtn.disabled = true;
+        feedback.textContent = tr("msgNoCsvRows");
+        return;
+      }
+      renderCleanReport(report);
+      if (dryRun) {
+        commitBtn.disabled = report.rows_accepted === 0;
+        feedback.textContent = `${tr("msgValidatedLive")}: ${report.filename} (${report.rows_accepted} ${tr("statAccepted").toLowerCase()}, ${report.rows_deduplicated} ${tr("statDedup").toLowerCase()}, ${report.rows_rejected} ${tr("statRejected").toLowerCase()}).`;
+      } else {
+        commitBtn.disabled = true;
+        await refreshLiveSnapshot();
+        feedback.textContent = `${tr("msgCommitted")}: ${report.orders_inserted ?? 0} (${report.filename}, ${report.rows_rejected} ${tr("statRejected").toLowerCase()}).`;
+      }
+      return;
     } catch {
-      feedback.textContent = "Live endpoint unreachable, falling back to browser validator.";
+      if (!dryRun) {
+        feedback.textContent = tr("msgCommitOffline");
+        return;
+      }
+      feedback.textContent = tr("msgFallbackBrowser");
     }
   }
 
   const validSkus = new Set(snap.products.map((p) => p.sku.toUpperCase()));
   const report = cleanCsvText(rawText, validSkus, fileName);
+  if (report.rows_read === 0) {
+    commitBtn.disabled = true;
+    feedback.textContent = tr("msgNoCsvRows");
+    return;
+  }
   renderCleanReport(report);
-  feedback.textContent = `Validated ${report.filename} in browser (${report.rows_accepted} accepted, ${report.rows_deduplicated} deduplicated, ${report.rows_rejected} quarantined).`;
+  feedback.textContent = `${tr("msgValidatedBrowser")}: ${report.filename} (${report.rows_accepted} ${tr("statAccepted").toLowerCase()}, ${report.rows_deduplicated} ${tr("statDedup").toLowerCase()}, ${report.rows_rejected} ${tr("statRejected").toLowerCase()}).`;
 }
 
-// Probe live FastAPI backend first; degrade cleanly to static snapshot on Cloudflare Workers.
+function renderSnapshot(loaded: AnalyticsSnapshot): void {
+  state.snapshot = loaded;
+  populateCategoryOptions(loaded);
+  renderOverview(loaded);
+  renderTrends(loaded);
+  renderCatalog(loaded);
+  renderCustomers(loaded);
+  renderAudit(loaded);
+  const commitBtn = el<HTMLButtonElement>("commitIngestBtn");
+  commitBtn.hidden = !state.liveMode;
+  if (!state.liveMode) commitBtn.disabled = true;
+}
+
+async function refreshLiveSnapshot(): Promise<void> {
+  const resp = await fetch("/api/v1/snapshot");
+  if (!resp.ok) return;
+  const contentType = resp.headers.get("content-type") ?? "";
+  if (!contentType.includes("application/json")) return;
+  const parsed = (await resp.json()) as AnalyticsSnapshot;
+  if (!("kpis" in parsed)) return;
+  state.liveMode = true;
+  renderSnapshot(parsed);
+}
+
+// Probe live FastAPI backend with Content-Type/schema guards; degrade cleanly to static snapshot on Cloudflare Workers.
 async function loadData(): Promise<void> {
   el("loadingState").hidden = false;
   el("errorState").hidden = true;
@@ -552,9 +699,13 @@ async function loadData(): Promise<void> {
     const timer = setTimeout(() => ctrl.abort(), 2200);
     const resp = await fetch("/api/v1/snapshot", { signal: ctrl.signal });
     clearTimeout(timer);
-    if (resp.ok) {
-      loaded = (await resp.json()) as AnalyticsSnapshot;
-      live = true;
+    const contentType = resp.headers.get("content-type") ?? "";
+    if (resp.ok && contentType.includes("application/json")) {
+      const candidate = (await resp.json()) as Partial<AnalyticsSnapshot>;
+      if (candidate && typeof candidate === "object" && "kpis" in candidate && "products" in candidate) {
+        loaded = candidate as AnalyticsSnapshot;
+        live = true;
+      }
     }
   } catch {
     live = false;
@@ -570,26 +721,23 @@ async function loadData(): Promise<void> {
     } catch (err) {
       el("loadingState").hidden = true;
       el("errorState").hidden = false;
-      el("errorMessage").textContent = err instanceof Error ? err.message : "Failed to load analytics snapshot.";
+      el("errorMessage").textContent = err instanceof Error ? err.message : tr("errorCopy");
       return;
     }
   }
 
-  state.snapshot = loaded;
   state.liveMode = live;
-
-  populateCategoryOptions(loaded);
-  renderOverview(loaded);
-  renderTrends(loaded);
-  renderCatalog(loaded);
-  renderCustomers(loaded);
-  renderAudit(loaded);
+  renderSnapshot(loaded);
 
   el("loadingState").hidden = true;
   el("appContent").hidden = false;
 }
 
 function bindEvents(): void {
+  el("langToggle").addEventListener("click", () => {
+    setLocale(state.locale === "en" ? "es" : "en");
+  });
+
   el("themeToggle").addEventListener("click", () => {
     const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
     setTheme(cur === "dark" ? "light" : "dark");
@@ -621,7 +769,11 @@ function bindEvents(): void {
         other.setAttribute("aria-pressed", String(active));
       });
       if (state.snapshot) {
-        renderTrendChart(el("trendChart"), state.snapshot.daily_trend, metric, el("chartReadout"));
+        renderTrendChart(el("trendChart"), state.snapshot.daily_trend, metric, el("chartReadout"), {
+          peak: tr("chartPeak"),
+          orders: tr("chartOrdersUnit"),
+          views: tr("chartViewsUnit")
+        });
       }
     });
   });
@@ -677,29 +829,35 @@ function bindEvents(): void {
     if (!state.snapshot) return;
     state.uploadedFile = null;
     el<HTMLInputElement>("csvFileInput").value = "";
+    el<HTMLButtonElement>("commitIngestBtn").disabled = true;
     el<HTMLTextAreaElement>("csvPreviewText").value = state.snapshot.sample_messy_csv;
-    el("pipelineFeedback").textContent = "Loaded built-in messy sample CSV (12 rows including duplicates and invalid records).";
+    el("pipelineFeedback").textContent = tr("msgSampleLoaded");
   });
 
   el<HTMLInputElement>("csvFileInput").addEventListener("change", async (e) => {
     const input = e.target as HTMLInputElement;
     const file = input.files?.[0] ?? null;
     state.uploadedFile = file;
+    el<HTMLButtonElement>("commitIngestBtn").disabled = true;
     if (!file) return;
     if (file.name.toLowerCase().endsWith(".xlsx")) {
       el<HTMLTextAreaElement>("csvPreviewText").value = "";
       el("pipelineFeedback").textContent = state.liveMode
-        ? `Selected ${file.name}. Click Run cleaning pipeline to validate via FastAPI OpenPyXL parser.`
-        : `Selected ${file.name}. XLSX parsing requires Live FastAPI mode; export as CSV for browser-only validation.`;
+        ? `${tr("msgLoadedFile")} ${file.name}. ${tr("msgSelectedXlsxLive")}`
+        : `${file.name}: ${tr("msgXlsxRequiresLive")}`;
       return;
     }
     const text = await file.text();
     el<HTMLTextAreaElement>("csvPreviewText").value = text;
-    el("pipelineFeedback").textContent = `Loaded ${file.name} (${file.size} bytes).`;
+    el("pipelineFeedback").textContent = `${tr("msgLoadedFile")} ${file.name} (${file.size} bytes).`;
   });
 
   el("runCleanBtn").addEventListener("click", () => {
-    void runCleaningPipeline();
+    void executeIngest(true);
+  });
+
+  el("commitIngestBtn").addEventListener("click", () => {
+    void executeIngest(false);
   });
 
   el("downloadCleanedBtn").addEventListener("click", () => {
@@ -720,6 +878,7 @@ function bindEvents(): void {
   });
 }
 
+initLocale();
 initTheme();
 bindEvents();
 void loadData();
