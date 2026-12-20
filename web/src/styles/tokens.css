@@ -1,0 +1,61 @@
+/* WCAG AA color tokens aligned with Juliano Cardona portfolio/DESIGN.md. */
+:root,
+[data-theme="light"] {
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --text-primary: #151a27;
+  --text-muted: #566173;
+  --border: #dce2ec;
+  --accent: #174af0;
+  --accent-hover: #1037b9;
+  --accent-soft: #e8eefe;
+  --accent-text: #ffffff;
+  --status-ok: #0d6847;
+  --status-ok-bg: #e6f4ee;
+  --status-warn: #92400e;
+  --status-warn-bg: #fef3c7;
+  --status-danger: #991b1b;
+  --status-danger-bg: #fee2e2;
+  --dialog-shadow: 0 20px 48px rgba(21, 26, 39, 0.18);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #0d111a;
+  --bg-surface: #141a26;
+  --bg-subtle: #1a2232;
+  --text-primary: #f1f5f9;
+  --text-muted: #9aa5b8;
+  --border: #273145;
+  --accent: #6b92ff;
+  --accent-hover: #8aa9ff;
+  --accent-soft: #192542;
+  --accent-text: #0d111a;
+  --status-ok: #4ade80;
+  --status-ok-bg: #102a1d;
+  --status-warn: #fbbf24;
+  --status-warn-bg: #2f240d;
+  --status-danger: #f87171;
+  --status-danger-bg: #321618;
+  --dialog-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+:root {
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-mono: "Courier New", ui-monospace, SFMono-Regular, monospace;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --container-max: 80rem;
+}
