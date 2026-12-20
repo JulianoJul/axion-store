@@ -1,32 +1,44 @@
 [project]
 name = "axion-store"
-version = "1.2.0"
-description = "E-commerce web platform and Python analytics dashboard with SQLite/MySQL portability, automated reporting scripts, and Docker"
+version = "2.0.0"
+description = "PC hardware e-commerce analytics, CSV/XLSX data-cleaning workbench, FastAPI backend, and read-only MCP server"
 readme = "README.md"
-requires-python = ">=3.11"
+license = { text = "MIT" }
+requires-python = ">=3.12"
 dependencies = [
-    "flask>=3.1.0",
-    "flask-sqlalchemy>=3.1.1",
-    "gunicorn>=23.0.0",
-    "pymysql>=1.1.1",
-    "python-dotenv>=1.0.1",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.10.0",
+    "openpyxl>=3.1.5",
+    "python-multipart>=0.0.18",
 ]
+
+[project.scripts]
+axion = "axion.cli:main"
 
 [dependency-groups]
 dev = [
     "pytest>=8.3.0",
+    "httpx>=0.28.0",
     "ruff>=0.8.0",
 ]
 
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/axion"]
+
 [tool.pytest.ini_options]
-pythonpath = ["."]
+pythonpath = ["src", "."]
 testpaths = ["tests"]
 addopts = "-q"
 
 [tool.ruff]
-target-version = "py311"
+target-version = "py312"
 line-length = 100
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "W", "B"]
+select = ["E", "F", "I", "W", "B", "UP"]
 ignore = ["E501"]

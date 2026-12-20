@@ -7,9 +7,8 @@ on:
     branches: [main]
 
 jobs:
-  quality-and-tests:
+  python-and-pipeline:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -22,8 +21,11 @@ jobs:
       - name: Set up Python 3.12
         run: uv python install 3.12
 
-      - name: Install dependencies
+      - name: Install Python dependencies
         run: uv sync --frozen --python 3.12
+
+      - name: Verify human comment mode on repository
+        run: ./scripts/mode.sh check --mode human
 
       - name: Lint with Ruff
         run: uv run --python 3.12 ruff check .
@@ -31,14 +33,54 @@ jobs:
       - name: Run pytest suite
         run: uv run --python 3.12 pytest -v
 
-      - name: Smoke test seed and analytics export pipeline
+      - name: Smoke test seed, export, and deterministic evals
         run: |
-          mkdir -p instance
-          uv run --python 3.12 python scripts/seed_demo.py --database-url sqlite:///instance/ci_smoke.db
-          uv run --python 3.12 python scripts/seed_demo.py --database-url sqlite:///instance/ci_smoke.db
-          uv run --python 3.12 python scripts/export_analytics.py \
-            --database-url sqlite:///instance/ci_smoke.db \
-            --output-dir reports_ci
-          for f in summary_kpis.csv top_products.csv category_metrics.csv user_activity.csv analytics_snapshot.json; do
-            test -s "reports_ci/$f"
+          uv run --python 3.12 axion seed --reset
+          uv run --python 3.12 axion export
+          uv run --python 3.12 axion eval
+          for f in summary_kpis.csv top_products.csv category_metrics.csv customer_rfm.csv daily_trend.csv ingestion_audit.csv axion_executive_report.xlsx analytics_snapshot.json; do
+            test -s "reports/$f"
           done
+
+      - name: Verify comment-mode round-trip
+        run: |
+          ./scripts/mode.sh agent
+          ./scripts/mode.sh check --mode agent
+          uv run --python 3.12 pytest -q
+          ./scripts/mode.sh human
+          ./scripts/mode.sh check --mode human
+
+  web-workbench:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Type-check TypeScript
+        run: npm run check
+
+      - name: Run Vitest unit tests
+        run: npm run test
+
+      - name: Build static bundle
+        run: npm run build
+
+      - name: Enforce zero em dashes in UI copy
+        run: |
+          if grep -rn "—" index.html src/; then
+            echo "Found forbidden em dash in UI source."
+            exit 1
+          fi

@@ -1,33 +1,26 @@
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
 *.egg-info/
+.venv/
 .pytest_cache/
 .ruff_cache/
-.coverage
-htmlcov/
 
-# Virtual environments
-.venv/
-venv/
-env/
-
-# Local environment & databases
+# Local runtime & generated artifacts
 .env
-.env.*
-!.env.example
 instance/
-*.db
-*.sqlite
-*.sqlite3
-
-# Generated ETL outputs & logs
 reports/
-*.log
-*.sql
+data/samples/
+*.db
+*.db-wal
+*.db-shm
 
-# OS / IDE
+# Node / Vite
+web/node_modules/
+web/dist/
+web/.vite/
+
+# OS / editors
 .DS_Store
 Thumbs.db
 .vscode/
