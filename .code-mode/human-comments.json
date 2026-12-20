@@ -1,0 +1,325 @@
+{
+  "scripts/code_mode.py": [
+    {
+      "placement": "module_top",
+      "anchor": "",
+      "occurrence": 0,
+      "indent": "",
+      "text": "\"\"\"Lossless dual comment-mode switcher separating zero-comment agent edits from human-reviewed code.\"\"\""
+    },
+    {
+      "placement": "before",
+      "anchor": "def _scan_ts_spans(source: str) -> list[Span]:",
+      "occurrence": 0,
+      "indent": "",
+      "text": "# State-machine lexer avoids corrupting URLs, regex literals, or template expressions."
+    },
+    {
+      "placement": "before",
+      "anchor": "def _scan_css_spans(source: str) -> list[Span]:",
+      "occurrence": 0,
+      "indent": "",
+      "text": "# CSS comments are strictly /* ... */ so hex color literals and #id selectors stay intact."
+    },
+    {
+      "placement": "before",
+      "anchor": "def switch_to_agent(root: Path) -> int:",
+      "occurrence": 0,
+      "indent": "",
+      "text": "# Harvest only when transitioning out of human mode so repeated agent runs never clear the bank."
+    }
+  ],
+  "src/axion/config.py": [
+    {
+      "placement": "module_top",
+      "anchor": "",
+      "occurrence": 0,
+      "indent": "",
+      "text": "\"\"\"Environment-backed runtime configuration for Axion Store v2.0.\"\"\""
+    },
+    {
+      "placement": "before",
+      "anchor": "def _parse_cors(raw: str | None) -> tuple[str, ...]:",
+      "occurrence": 0,
+      "indent": "",
+      "text": "# Restrict defaults to local Vite and FastAPI origins until explicitly configured via env."
+    }
+  ],
+  "src/axion/db.py": [
+    {
+      "placement": "module_top",
+      "anchor": "",
+      "occurrence": 0,
+      "indent": "",
+      "text": "\"\"\"SQLite WAL connection factory, normalized relational schema, and transaction context.\"\"\""
+    },
+    {
+      "placement": "before",
+      "anchor": "conn.execute(\"PRAGMA journal_mode=WAL;\")",
+      "occurrence": 0,
+      "indent": "    ",
+      "text": "# WAL mode enables concurrent reads during dashboard loads; foreign_keys enforces referential integrity."
+    },
+    {
+      "placement": "before",
+      "anchor": "def init_schema(db_path: Path, reset: bool = False) -> None:",
+      "occurrence": 0,
+      "indent": "",
+      "text": "# Disable FK enforcement solely while dropping cyclic table graphs during an explicit reset."
+    }
+  ],
+  "src/axion/schemas.py": [
+    {
+      "placement": "module_top",
+      "anchor": "",
+      "occurrence": 0,
+      "indent": "",
+      "text": "\"\"\"Strict Pydantic v2 contracts shared by analytics exports, FastAPI responses, and evals.\"\"\""
+    }
+  ],
+  "src/axion/pipeline/seed.py": [
+    {
+      "placement": "module_top",
+      "anchor": "",
+      "occurrence": 0,
+      "indent": "",
+      "text": "\"\"\"Deterministic synthetic PC hardware dataset seeder and messy sample file generator.\"\"\""
+    },
+    {
+      "placement": "before",
+      "anchor": "if existing > 0 and not reset:",
+      "occurrence": 0,
+      "indent": "        ",
+      "text": "# Idempotent guard: re-running without --reset preserves existing database state."
+    },
+    {
+      "placement": "before",
+      "anchor": "rng = random.Random(seed)",
+      "occurrence": 0,
+      "indent": "        ",
+      "text": "# Seeded PRNG keeps demo metrics and automated evals reproducible across machines."
+    }
+  ],
+  "src/axion/pipeline/ingest.py": [
+    {
+      "placement": "module_top",
+      "anchor": "",
+      "occurrence": 0,
+      "indent": "",
+      "text": "\"\"\"CSV and XLSX ingestion engine with header normalization, deduplication, and quarantine logs.\"\"\""
+    },
+    {
+      "placement": "before",
+      "anchor": "def _parse_money(raw: str, allow_empty: bool = False) -> float:",
+      "occurrence": 0,
+      "indent": "",
+      "text": "# Strip currency symbols and thousands separators while rejecting negative monetary amounts."
+    },
+    {
+      "placement": "before",
+      "anchor": "dedupe_key = (order_code, sku, email)",
+      "occurrence": 0,
+      "indent": "        ",
+      "text": "# Composite key deduplicates repeated line exports even when formatting or date style differs."
+    },
+    {
+      "placement": "before",
+      "anchor": "clamped_discount = min(discount, gross)",
+      "occurrence": 0,
+      "indent": "        ",
+      "text": "# Clamp discount at line gross so erroneous exports never produce negative order totals."
+    }
+  ],
+  "src/axion/pipeline/analytics.py": [
+    {
+      "placement": "module_top",
+      "anchor": "",
+      "occurrence": 0,
+      "indent": "",
+      "text": "\"\"\"SQLite CTE and window-function analytics builder for KPIs, trends, inventory, and RFM cohorts.\"\"\""
+    },
+    {
+      "placement": "before",
+      "anchor": "def _compute_stock_status(stock_qty: int, reorder_point: int) -> str:",
+      "occurrence": 0,
+      "indent": "",
+      "text": "# Flag critical replenishment risk at <=50% of reorder point (minimum floor of 3 units)."
+    },
+    {
+      "placement": "before",
+      "anchor": "if max_date_row and max_date_row[\"max_dt\"]:",
+      "occurrence": 0,
+      "indent": "        ",
+      "text": "# Anchor rolling window to latest dataset event so historical snapshots never show blank trailing days."
+    },
+    {
+      "placement": "before",
+      "anchor": "customer_rows = conn.execute(",
+      "occurrence": 0,
+      "indent": "        ",
+      "text": "# Rank buying customers into monetary tertiles directly inside SQLite before assigning cohorts."
+    }
+  ],
+  "src/axion/pipeline/export.py": [
+    {
+      "placement": "module_top",
+      "anchor": "",
+      "occurrence": 0,
+      "indent": "",
+      "text": "\"\"\"Export normalized CSV tables, styled multi-sheet Excel workbooks, and validated JSON snapshots.\"\"\""
+    }
+  ],
+  "src/axion/pipeline/evals.py": [
+    {
+      "placement": "module_top",
+      "anchor": "",
+      "occurrence": 0,
+      "indent": "",
+      "text": "\"\"\"Deterministic data quality, reconciliation, idempotency, and cleaner evaluation suite.\"\"\""
+    },
+    {
+      "placement": "before",
+      "anchor": "rev_match = abs(kpi_rev - order_sum) <= 0.05",
+      "occurrence": 0,
+      "indent": "    ",
+      "text": "# Tolerance accounts only for two-decimal rounding across summed line items."
+    }
+  ],
+  "src/axion/api/app.py": [
+    {
+      "placement": "module_top",
+      "anchor": "",
+      "occurrence": 0,
+      "indent": "",
+      "text": "\"\"\"FastAPI application factory serving analytics endpoints, CSV/XLSX dry-run ingest, and built web assets.\"\"\""
+    },
+    {
+      "placement": "before",
+      "anchor": "if len(data) > 5 * 1024 * 1024:",
+      "occurrence": 0,
+      "indent": "        ",
+      "text": "# Bound upload memory footprint to 5 MB for predictable container operation."
+    },
+    {
+      "placement": "before",
+      "anchor": "if candidate.is_file() and str(candidate).startswith(str(web_dist.resolve())):",
+      "occurrence": 0,
+      "indent": "            ",
+      "text": "# Guard static SPA file resolution against path traversal outside web/dist."
+    }
+  ],
+  "src/axion/mcp_server.py": [
+    {
+      "placement": "module_top",
+      "anchor": "",
+      "occurrence": 0,
+      "indent": "",
+      "text": "\"\"\"Zero-extra-dependency read-only JSON-RPC 2.0 MCP server exposing store analytics over stdio.\"\"\""
+    },
+    {
+      "placement": "before",
+      "anchor": "if method.startswith(\"notifications/\"):",
+      "occurrence": 0,
+      "indent": "    ",
+      "text": "# JSON-RPC notifications must not emit a response payload."
+    }
+  ],
+  "src/axion/cli.py": [
+    {
+      "placement": "module_top",
+      "anchor": "",
+      "occurrence": 0,
+      "indent": "",
+      "text": "\"\"\"Unified CLI entry point for seeding, cleaning, exporting, evaluating, serving, and MCP stdio.\"\"\""
+    }
+  ],
+  "web/src/cleaner.ts": [
+    {
+      "placement": "before",
+      "anchor": "const EMAIL_RE = /^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$/;",
+      "occurrence": 0,
+      "indent": "",
+      "text": "// Client-side cleaner mirrors src/axion/pipeline/ingest.py for zero-backend static hosting."
+    },
+    {
+      "placement": "before",
+      "anchor": "export function parseCsvMatrix(csvText: string): string[][] {",
+      "occurrence": 0,
+      "indent": "",
+      "text": "// RFC-4180 parser preserves commas and escaped double quotes inside quoted cells."
+    },
+    {
+      "placement": "before",
+      "anchor": "const dedupeKey = `${orderCode}|${sku}|${email}`;",
+      "occurrence": 0,
+      "indent": "    ",
+      "text": "// Composite key matches backend deduplication semantics across mixed input formats."
+    }
+  ],
+  "web/src/charts.ts": [
+    {
+      "placement": "before",
+      "anchor": "export function renderTrendChart(",
+      "occurrence": 0,
+      "indent": "",
+      "text": "// Inline SVG bars avoid third-party chart bundles and support keyboard focus per day."
+    }
+  ],
+  "web/src/csv.ts": [
+    {
+      "placement": "before",
+      "anchor": "export function escapeCsvCell(value: unknown): string {",
+      "occurrence": 0,
+      "indent": "",
+      "text": "// Quote cells containing delimiters, quotes, or line breaks per RFC-4180."
+    }
+  ],
+  "web/src/main.ts": [
+    {
+      "placement": "before",
+      "anchor": "async function loadData(): Promise<void> {",
+      "occurrence": 0,
+      "indent": "",
+      "text": "// Probe live FastAPI backend first; degrade cleanly to static snapshot on Cloudflare Workers."
+    },
+    {
+      "placement": "before",
+      "anchor": "dialog.addEventListener(\"close\", () => {",
+      "occurrence": 0,
+      "indent": "  ",
+      "text": "// Restore focus to the row button that opened the product detail dialog."
+    }
+  ],
+  "web/src/styles/tokens.css": [
+    {
+      "placement": "before",
+      "anchor": ":root,",
+      "occurrence": 0,
+      "indent": "",
+      "text": "/* WCAG AA color tokens aligned with Juliano Cardona portfolio/DESIGN.md. */"
+    }
+  ],
+  "web/src/styles/app.css": [
+    {
+      "placement": "before",
+      "anchor": "a[href],",
+      "occurrence": 0,
+      "indent": "",
+      "text": "/* Enforce pointer affordance once in base layer for all enabled native controls. */"
+    },
+    {
+      "placement": "before",
+      "anchor": ".brand-logo {",
+      "occurrence": 0,
+      "indent": "",
+      "text": "/* Invert transparent white logo artwork to crisp dark ink on the light header. */"
+    },
+    {
+      "placement": "before",
+      "anchor": "@media (prefers-reduced-motion: reduce) {",
+      "occurrence": 0,
+      "indent": "",
+      "text": "/* Respect OS reduced-motion preference globally. */"
+    }
+  ]
+}
