@@ -185,8 +185,8 @@ def build_analytics_snapshot(db_path: Path, period_days: int = 30) -> AnalyticsS
                     units_sold=sold,
                     revenue=rev,
                     gross_profit=profit,
-                    view_to_cart_pct=round((cart_adds / views) * 100, 1) if views > 0 else 0.0,
-                    conversion_pct=round((sold / cart_adds) * 100, 1) if cart_adds > 0 else 0.0,
+                    view_to_cart_pct=min(100.0, round((cart_adds / views) * 100, 1)) if views > 0 else 0.0,
+                    conversion_pct=min(100.0, round((sold / cart_adds) * 100, 1)) if cart_adds > 0 else 0.0,
                     days_of_cover=days_of_cover,
                     stock_status=status,
                 )
@@ -255,7 +255,7 @@ def build_analytics_snapshot(db_path: Path, period_days: int = 30) -> AnalyticsS
                     units_sold=sold,
                     views=int(row["views"]),
                     cart_adds=cart_adds,
-                    conversion_pct=round((sold / cart_adds) * 100, 1) if cart_adds > 0 else 0.0,
+                    conversion_pct=min(100.0, round((sold / cart_adds) * 100, 1)) if cart_adds > 0 else 0.0,
                 )
             )
 
@@ -445,8 +445,8 @@ def build_analytics_snapshot(db_path: Path, period_days: int = 30) -> AnalyticsS
         critical_stock_products=critical_stock,
         total_views=total_views,
         total_cart_adds=total_cart_adds,
-        view_to_cart_rate=round((total_cart_adds / total_views) * 100, 1) if total_views > 0 else 0.0,
-        cart_to_order_rate=round((units_sold / total_cart_adds) * 100, 1) if total_cart_adds > 0 else 0.0,
+        view_to_cart_rate=min(100.0, round((total_cart_adds / total_views) * 100, 1)) if total_views > 0 else 0.0,
+        cart_to_order_rate=min(100.0, round((units_sold / total_cart_adds) * 100, 1)) if total_cart_adds > 0 else 0.0,
         abandoned_carts=abandoned_carts,
         abandoned_value=abandoned_value,
     )

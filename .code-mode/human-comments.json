@@ -274,13 +274,29 @@
       "text": "// Quote cells containing delimiters, quotes, or line breaks per RFC-4180."
     }
   ],
+  "web/src/i18n.ts": [
+    {
+      "placement": "before",
+      "anchor": "export const DICTIONARIES: Record<Locale, Record<TranslationKey, string>> = {",
+      "occurrence": 0,
+      "indent": "",
+      "text": "// Keep all source identifiers in English while supporting an optional Spanish UI view."
+    }
+  ],
   "web/src/main.ts": [
     {
       "placement": "before",
       "anchor": "async function loadData(): Promise<void> {",
       "occurrence": 0,
       "indent": "",
-      "text": "// Probe live FastAPI backend first; degrade cleanly to static snapshot on Cloudflare Workers."
+      "text": "// Probe live FastAPI backend with Content-Type/schema guards; degrade cleanly to static snapshot on Cloudflare Workers."
+    },
+    {
+      "placement": "before",
+      "anchor": "async function executeIngest(dryRun: boolean): Promise<void> {",
+      "occurrence": 0,
+      "indent": "",
+      "text": "// Route dry-run validation to FastAPI when live or browser CSV engine when static; only live mode may commit to SQLite."
     },
     {
       "placement": "before",
@@ -300,6 +316,13 @@
     }
   ],
   "web/src/styles/app.css": [
+    {
+      "placement": "before",
+      "anchor": "[hidden] {",
+      "occurrence": 0,
+      "indent": "",
+      "text": "/* Ensure the hidden attribute always overrides flex/grid display classes like .btn. */"
+    },
     {
       "placement": "before",
       "anchor": "a[href],",

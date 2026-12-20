@@ -38,6 +38,16 @@ describe("cleanCsvText", () => {
     expect(report.valid_rows[1].status).toBe("paid");
     expect(report.rejected_rows.map((r) => r.field)).toEqual(["customer_email", "sku", "quantity", "order_date"]);
   });
+  it("returns empty failed report for header-only or blank CSV input", () => {
+    const headerOnly = cleanCsvText("Order ID,order date,Customer Email\n", VALID_SKUS, "empty.csv");
+    expect(headerOnly.rows_read).toBe(0);
+    expect(headerOnly.status).toBe("failed");
+    expect(headerOnly.valid_rows).toEqual([]);
+
+    const blank = cleanCsvText("   \n\n", VALID_SKUS, "blank.csv");
+    expect(blank.rows_read).toBe(0);
+    expect(blank.status).toBe("failed");
+  });
 });
 
 describe("serializeCsv", () => {

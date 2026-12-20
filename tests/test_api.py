@@ -81,3 +81,24 @@ def test_ingest_upload_csv_and_xlsx_and_reject_bad_ext(seeded_env: Settings) -> 
         files={"file": ("notes.txt", b"hello", "text/plain")},
     )
     assert bad_resp.status_code == 400
+
+
+def test_ingest_commit_updates_snapshot_and_audit(seeded_env: Settings) -> None:
+    client = TestClient(create_app(seeded_env))
+    before_orders = client.get("/api/v1/snapshot").json()["kpis"]["total_orders"]
+    before_runs = len(client.get("/api/v1/audit").json()["ingestion_runs"])
+
+    csv_bytes = (seeded_env.sample_dir / "messy_orders_sample.csv").read_bytes()
+    commit_resp = client.post(
+        "/api/v1/ingest?dry_run=false",
+        files={"file": ("messy_orders_sample.csv", csv_bytes, "text/csv")},
+    )
+    assert commit_resp.status_code == 200
+    body = commit_resp.json()
+    assert body["orders_inserted"] == 6
+    assert body["status"] == "partial"
+
+    after_orders = client.get("/api/v1/snapshot").json()["kpis"]["total_orders"]
+    after_runs = len(client.get("/api/v1/audit").json()["ingestion_runs"])
+    assert after_orders == before_orders + 6
+    assert after_runs == before_runs + 1

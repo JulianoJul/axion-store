@@ -6,46 +6,34 @@ const EMAIL_RE = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
 const HEADER_ALIASES: Record<string, string> = {
   order_id: "order_code",
   order_code: "order_code",
-  id_pedido: "order_code",
   order_date: "order_date",
   date: "order_date",
-  fecha: "order_date",
   customer_email: "customer_email",
   email: "customer_email",
-  correo: "customer_email",
   customer_name: "customer_name",
   name: "customer_name",
   customer: "customer_name",
-  nombre: "customer_name",
   country: "country_code",
   country_code: "country_code",
-  pais: "country_code",
   product_sku: "sku",
   sku: "sku",
   qty: "quantity",
   quantity: "quantity",
-  cantidad: "quantity",
   unit_price: "unit_price",
   price: "unit_price",
-  precio: "unit_price",
   discount: "discount",
-  descuento: "discount",
-  status: "status",
-  estado: "status"
+  status: "status"
 };
 
 const STATUS_MAP: Record<string, "paid" | "pending" | "cancelled"> = {
   paid: "paid",
   completed: "paid",
   complete: "paid",
-  pagado: "paid",
   pending: "pending",
   open: "pending",
-  pendiente: "pending",
   cancelled: "cancelled",
   canceled: "cancelled",
-  refunded: "cancelled",
-  cancelado: "cancelled"
+  refunded: "cancelled"
 };
 
 function normalizeHeader(raw: string): string {
