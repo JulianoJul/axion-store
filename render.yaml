@@ -5,13 +5,11 @@ services:
     plan: free
     healthCheckPath: /health
     envVars:
-      - key: SECRET_KEY
-        generateValue: true
       - key: AUTO_SEED_DEMO
         value: "1"
-      - key: DEMO_ADMIN_EMAIL
-        value: admin@axionstore.demo
-      - key: DEMO_ADMIN_PASSWORD
-        generateValue: true
-      - key: PORT
-        value: "8000"
+      - key: AXION_DB_PATH
+        value: /app/instance/axion.db
+      - key: AXION_EXPORT_DIR
+        value: /app/reports
+      - key: AXION_WEB_DIST
+        value: /app/web/dist

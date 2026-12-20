@@ -1,32 +1,31 @@
-FROM python:3.12-slim
+FROM node:22-slim AS web-builder
+WORKDIR /build/web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci
+COPY web/ ./
+RUN npm run build
 
+FROM python:3.12-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1 \
-    PORT=8000 \
+    UV_LINK_MODE=copy \
+    AXION_DB_PATH=/app/instance/axion.db \
+    AXION_EXPORT_DIR=/app/reports \
+    AXION_WEB_DIST=/app/web/dist \
     AUTO_SEED_DEMO=1
 
+RUN pip install --no-cache-dir uv && useradd --create-home --shell /bin/bash appuser
 WORKDIR /app
 
-RUN groupadd --gid 10001 appgroup \
-    && useradd --uid 10001 --gid appgroup --shell /usr/sbin/nologin --create-home appuser
-
-COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
-
-COPY app.py ./
-COPY scripts ./scripts
-COPY static ./static
-COPY templates ./templates
-
-RUN mkdir -p /app/instance /app/reports \
-    && chown -R appuser:appgroup /app
+COPY pyproject.toml uv.lock README.md ./
+COPY src/ ./src/
+COPY --from=web-builder /build/web/dist ./web/dist
+RUN uv sync --frozen --no-dev && mkdir -p /app/instance /app/reports /app/data/samples && chown -R appuser:appuser /app
 
 USER appuser
-
 EXPOSE 8000
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-    CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.getenv(\"PORT\", \"8000\")}/health', timeout=4)"
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"
 
-CMD ["sh", "-c", "if [ \"${AUTO_SEED_DEMO:-1}\" = \"1\" ]; then python scripts/seed_demo.py; fi && exec gunicorn --bind 0.0.0.0:${PORT:-8000} --workers 2 --threads 4 --timeout 60 app:app"]
+CMD ["sh", "-c", "uv run --no-dev axion seed && exec uv run --no-dev axion serve --host 0.0.0.0 --port ${PORT:-8000}"]
