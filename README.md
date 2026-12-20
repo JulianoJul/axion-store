@@ -1,150 +1,80 @@
-# Axion Store
+# Axion Store v2.0
 
-**Full-stack PC hardware e-commerce platform and Python analytics suite** built with Flask, SQLAlchemy, portable SQLite/MySQL persistence, automated ETL reporting scripts, and production Docker deployment.
+[![CI](https://github.com/JulianoJul/axion-store/actions/workflows/ci.yml/badge.svg)](https://github.com/JulianoJul/axion-store/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-174af0.svg)](./LICENSE)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-151a27.svg)](./pyproject.toml)
 
-- **Live Analytics Demo:** [axion-store.julianocardona.workers.dev](https://axion-store.julianocardona.workers.dev)
+**PC hardware e-commerce analytics, CSV/XLSX data-cleaning workbench, FastAPI backend, deterministic evals, and read-only MCP server.**
+
+Rebuilt from a legacy Flask monolith into a modular data-operations platform with a dual **Agent / Human comment-mode switcher** so AI agents always read executable code instead of stale prose comments while human reviewers see concise explanations on GitHub.
+
+- **Target Live Demo:** [axion-store.julianocardona.workers.dev](https://axion-store.julianocardona.workers.dev)
 - **Portfolio:** [portfolio.julianocardona.workers.dev](https://portfolio.julianocardona.workers.dev)
-- **CI Status:** Automated Ruff linting, pytest suite, and seed/export pipeline smoke tests via GitHub Actions
+- **Complete Technical Docs:** [`DOCUMENTATION.md`](./DOCUMENTATION.md)
+- **Decision Log:** [`DECISIONS.md`](./DECISIONS.md)
+- **Design System:** [`DESIGN.md`](./DESIGN.md)
 
-> **Synthetic Data Notice:** All seeded users (`@example.test`), orders, wallet transactions, product view telemetry, and demo analytics snapshots are **100% synthetic** data generated programmatically by `scripts/seed_demo.py`. No real user data or credentials are stored in this repository.
-
----
-
-## Key Features
-
-- **Hardware Storefront & Catalog:** Multi-category PC hardware catalog (GPUs, CPUs, RAM, NVMe SSDs, Motherboards, Monitors & Peripherals) with live autocomplete search, category/subcategory filters, product zoom view, and automatic product-view event tracking.
-- **Integrated Wallet & Checkout Engine:** User registration with security-question recovery, virtual wallet top-ups, transactional checkout with atomic stock deduction, wishlist management, floating cart preview, and per-user action history.
-- **Admin Operations & Analytics Console:** Role-protected `/admin` dashboard and `/admin/analytics` views covering customer segmentation (`vip`, `activo`, `nuevo`, `inactivo`), category revenue breakdown, conversion funnel, abandoned cart value, low-stock alerts, and one-click CSV exports.
-- **SQLite & MySQL Portability:** Runs out-of-the-box on zero-config local SQLite (`instance/axion_store.db`) while seamlessly supporting MySQL (`DATABASE_URL=mysql+pymysql://...`) via dialect-aware SQLAlchemy engine configuration.
-- **Automated Python Data Scripts:**
-  - `scripts/seed_demo.py` — Idempotent CLI seeder creating clean hardware catalog, synthetic shoppers, orders, wallet history, and browsing/cart events.
-  - `scripts/export_analytics.py` — Standalone ETL reporting tool exporting normalized CSV reports and `analytics_snapshot.json` (which powers the live static demo).
+> **Synthetic Data Notice:** All seeded customers (`@example.test`), orders, browsing telemetry, and sample dirty CSV/XLSX imports are 100% synthetic data generated deterministically by `uv run axion seed`.
 
 ---
 
-## Architecture Overview
+## Highlights
 
-```text
-axion-store/
-├── app.py                        # Flask application factory (create_app), SQLAlchemy models & routes
-├── scripts/
-│   ├── seed_demo.py              # Idempotent synthetic catalog, user, order & view event seeder
-│   └── export_analytics.py       # ETL exporter -> summary_kpis/top_products/category_metrics/user_activity CSV + JSON
-├── templates/                    # Storefront, wallet, wishlist & admin analytics Jinja2 templates
-├── static/                       # Responsive light/dark CSS, interactive JS & verified hardware imagery
-├── demo/                         # Self-contained static analytics showcase (deployed on Cloudflare Workers)
-├── tests/                        # Pytest suite (app factory, storefront, admin analytics & ETL scripts)
-├── Dockerfile                    # Production Python 3.12-slim non-root Gunicorn image
-├── render.yaml                   # One-click Render web service deployment manifest
-└── .github/workflows/ci.yml      # Ruff + pytest + seed/export CI pipeline
-```
+- **SQLite WAL Analytical Engine:** Normalized 9-table schema with strict foreign keys, CTE aggregations, and `NTILE(3)` window-function RFM customer cohorts.
+- **CSV & Excel Cleaning Pipeline:** Header aliasing (EN/ES), date and currency normalization, composite-key deduplication, strict validation, and quarantined error exports in both Python (`openpyxl`) and browser TypeScript.
+- **Formatted Exports:** One command produces 6 normalized CSV reports, a styled 6-sheet Excel workbook (`axion_executive_report.xlsx`), and a Pydantic-validated JSON snapshot.
+- **Read-Only MCP Server:** Stdlib JSON-RPC 2.0 server over stdio (`axion mcp`) exposing `get_kpi_summary`, `query_products`, `get_customer_segments`, and `get_ingestion_audit`.
+- **Deterministic Eval Suite:** `axion eval` checks 8 reconciliation, schema, foreign-key, idempotency, and dirty-sample quarantine invariants.
+- **Dual-Runtime Web Workbench:** Vite + strict TypeScript + semantic CSS (Light default and Dark themes, WCAG AA tokens). Connects live to FastAPI or degrades cleanly to Cloudflare Workers Static Assets.
+- **Dual Comment Mode:** `./scripts/mode.sh agent` strips prose comments/docstrings via Python `tokenize`/`ast` and TypeScript/CSS lexers; `./scripts/mode.sh human` restores anchored explanations losslessly.
 
 ---
 
-## Quickstart (`uv`)
+## Quickstart
 
-Requires Python 3.11+ and [`uv`](https://docs.astral.sh/uv/).
+Requires Python 3.12+, [`uv`](https://docs.astral.sh/uv/), and Node.js 20+.
 
 ```bash
-# 1. Install dependencies from uv.lock
 uv sync
+uv run axion seed --reset
+uv run axion export
+uv run axion eval
 
-# 2. Seed local SQLite database with synthetic hardware & analytics data
-uv run python scripts/seed_demo.py
+cd web && npm install && npm run build && cd ..
 
-# 3. Start the Flask web application
-uv run python app.py
+uv run axion serve --host 127.0.0.1 --port 8000
 ```
 
-Open `http://localhost:5000` in your browser.
-
-### Local Demo Admin Account
-
-When seeded with `scripts/seed_demo.py`, a local demo administrator account is created from environment defaults (override in `.env`):
-
-| Field | Default Value |
-| --- | --- |
-| Email (`DEMO_ADMIN_EMAIL`) | `admin@axionstore.demo` |
-| Password (`DEMO_ADMIN_PASSWORD`) | `AxionDemo2026!` |
-| Admin Dashboard | `http://localhost:5000/admin` |
-| Admin Analytics | `http://localhost:5000/admin/analytics` |
+Open `http://127.0.0.1:8000` in your browser.
 
 ---
 
-## Data Automation Scripts
-
-### 1. Synthetic Seeding (`scripts/seed_demo.py`)
-
-Idempotent by default—safe to re-run without duplicating records. Pass `--reset` to rebuild tables from scratch.
+## Dual Comment Mode
 
 ```bash
-uv run python scripts/seed_demo.py
-uv run python scripts/seed_demo.py --reset
-uv run python scripts/seed_demo.py --database-url sqlite:///instance/custom.db
+./scripts/mode.sh status
+./scripts/mode.sh agent              # zero prose comments/docstrings for AI editing
+./scripts/mode.sh check --mode agent
+./scripts/mode.sh human              # restores anchored human-review explanations
+./scripts/mode.sh check --mode human
 ```
 
-### 2. Analytics ETL & Report Exporter (`scripts/export_analytics.py`)
-
-Queries the active SQLite or MySQL database and generates normalized CSV datasets plus the structured JSON snapshot used by the interactive demo:
-
-```bash
-uv run python scripts/export_analytics.py --output-dir reports --demo-snapshot demo/data/analytics_snapshot.json
-```
-
-Generated artifacts:
-- `reports/summary_kpis.csv` — Store-wide KPIs (revenue, AOV, active shoppers, views, conversion, cart abandonment, wallet liquidity)
-- `reports/top_products.csv` — Product-level views, cart adds, units sold, revenue, stock, and conversion metrics
-- `reports/category_metrics.csv` — Category revenue share, orders, conversion rate, and abandoned cart value
-- `reports/user_activity.csv` — Synthetic shopper cohort activity, spend, views, and wallet balances
-- `reports/analytics_snapshot.json` — Complete JSON bundle for the static analytics console (`demo/`)
+See [`DOCUMENTATION.md`](./DOCUMENTATION.md) for the full architecture, API table, MCP client snippet, deployment guide, and optional portfolio sync notes.
 
 ---
 
-## Configuration & Database Portability
-
-Copy `.env.example` to `.env` to customize settings:
+## Verification
 
 ```bash
-cp .env.example .env
-```
-
-- **Default (SQLite):** Leave `DATABASE_URL` unset to automatically use `sqlite:///instance/axion_store.db`.
-- **Optional MySQL:** Set `DATABASE_URL=mysql+pymysql://<user>:<password>@<host>:3306/<database>?charset=utf8mb4`.
-- **Healthcheck Endpoint:** `GET /health` returns active engine type (`sqlite` or `mysql`) along with catalog/user counts.
-
----
-
-## Quality Checks & Tests
-
-```bash
-# Lint with Ruff
+./scripts/mode.sh check --mode human
 uv run ruff check .
-
-# Run full pytest suite (uses isolated temporary SQLite databases)
 uv run pytest -v
+uv run axion eval
+cd web && npm run check && npm run test && npm run build
 ```
-
----
-
-## Docker & Render Deployment
-
-### Run Locally with Docker
-
-The production container runs as a non-root user on `python:3.12-slim`, automatically seeds a local demo SQLite database when `AUTO_SEED_DEMO=1`, and serves via Gunicorn:
-
-```bash
-docker build -t axion-store .
-docker run --rm -p 8000:8000 -e SECRET_KEY=replace-me axion-store
-```
-
-Then visit `http://localhost:8000` or verify `http://localhost:8000/health`.
-
-### One-Click Render Deployment
-
-The included `render.yaml` Blueprint deploys the Docker service directly on Render with generated secrets, `AUTO_SEED_DEMO=1`, and `/health` readiness checks.
 
 ---
 
 ## License
 
-Built by [Juliano Cardona](https://github.com/JulianoJul) for portfolio demonstration and software engineering showcase purposes.
+Released under the [MIT License](./LICENSE). Copyright (c) 2026 Juliano Cardona.
