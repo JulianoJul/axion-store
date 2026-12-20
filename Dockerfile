@@ -9,6 +9,7 @@ FROM python:3.12-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     UV_LINK_MODE=copy \
+    PATH="/app/.venv/bin:${PATH}" \
     AXION_DB_PATH=/app/instance/axion.db \
     AXION_EXPORT_DIR=/app/reports \
     AXION_WEB_DIST=/app/web/dist \
@@ -26,6 +27,6 @@ USER appuser
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"
+  CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ.get(\"PORT\", \"8000\")}/health', timeout=4)"
 
-CMD ["sh", "-c", "uv run --no-dev axion seed && exec uv run --no-dev axion serve --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "axion seed && exec axion serve --host 0.0.0.0 --port ${PORT:-8000}"]

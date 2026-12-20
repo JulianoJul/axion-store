@@ -84,3 +84,28 @@ jobs:
             echo "Found forbidden em dash in UI source."
             exit 1
           fi
+
+  container-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build production Docker image
+        run: docker build -t axion-store:ci .
+
+      - name: Run container and verify health and HTML endpoints
+        run: |
+          docker run -d --rm --name axion-ci -p 127.0.0.1:8000:8000 axion-store:ci
+          trap 'docker stop axion-ci || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/health > /tmp/health.json; then
+              cat /tmp/health.json
+              python3 -c "import json; d = json.load(open('/tmp/health.json')); assert d['status'] == 'ok'"
+              curl -fsS http://127.0.0.1:8000/ | grep -q "Axion Store"
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs axion-ci
+          exit 1
