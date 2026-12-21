@@ -114,8 +114,9 @@ export function renderTrendChart(
   });
 
   container.replaceChildren(svg);
-  const peak = series.reduce((best, cur) => (cur[metric] > best[metric] ? cur : best), series[0]);
-  if (peak) {
+  const first = series[0];
+  if (first) {
+    const peak = series.reduce((best, cur) => (cur[metric] > best[metric] ? cur : best), first);
     readoutEl.textContent = `${labels.peak} ${peak.date}: ${formatMetric(metric, peak[metric])}`;
   }
 }

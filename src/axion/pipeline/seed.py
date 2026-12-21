@@ -314,6 +314,8 @@ def seed_database(
                 "INSERT INTO categories (slug, name) VALUES (?, ?)",
                 (slug, name),
             )
+            if cur.lastrowid is None:
+                raise RuntimeError(f"Insert into categories failed for slug '{slug}'.")
             cat_ids[slug] = int(cur.lastrowid)
 
         product_rows: list[tuple[int, dict]] = []
@@ -336,6 +338,8 @@ def seed_database(
                     item["image_path"],
                 ),
             )
+            if cur.lastrowid is None:
+                raise RuntimeError(f"Insert into products failed for SKU '{item['sku']}'.")
             product_rows.append((int(cur.lastrowid), item))
 
         weights = [item["weight"] for _, item in product_rows]
@@ -349,6 +353,8 @@ def seed_database(
                 """,
                 (email, full_name, country_code, _iso_dt(now - timedelta(days=joined_days))),
             )
+            if cur.lastrowid is None:
+                raise RuntimeError(f"Insert into customers failed for email '{email}'.")
             customer_records.append((int(cur.lastrowid), cohort))
 
         order_counter = 1001
@@ -410,6 +416,8 @@ def seed_database(
                     """,
                     (order_code, customer_id, subtotal, discount, total, _iso_dt(order_dt)),
                 )
+                if cur.lastrowid is None:
+                    raise RuntimeError(f"Insert into orders failed for order_code '{order_code}'.")
                 order_id = int(cur.lastrowid)
 
                 for pid, (qty, unit_price) in item_map.items():

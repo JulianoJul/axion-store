@@ -9,6 +9,7 @@ import json
 import re
 from datetime import datetime
 from pathlib import Path
+from typing import Literal
 
 from openpyxl import load_workbook
 
@@ -39,7 +40,10 @@ HEADER_ALIASES: dict[str, str] = {
     "status": "status",
 }
 
-STATUS_MAP: dict[str, str] = {
+OrderStatus = Literal["paid", "pending", "cancelled"]
+RunStatus = Literal["completed", "partial", "dry_run", "failed"]
+
+STATUS_MAP: dict[str, OrderStatus] = {
     "paid": "paid",
     "completed": "paid",
     "complete": "paid",
@@ -236,6 +240,7 @@ def clean_tabular_records(
         )
 
     rows_read = len(valid_rows) + duplicates + len(rejected_rows)
+    run_status: RunStatus
     if dry_run:
         run_status = "dry_run"
     elif rejected_rows and valid_rows:
@@ -359,6 +364,8 @@ def ingest_bytes(
                     """,
                     (row.customer_email, row.customer_name, row.country_code, f"{row.order_date}T12:00:00Z"),
                 )
+                if cur.lastrowid is None:
+                    raise RuntimeError(f"Insert into customers failed for email '{row.customer_email}'.")
                 customer_id = int(cur.lastrowid)
             else:
                 customer_id = int(customer_row["id"])
@@ -379,6 +386,8 @@ def ingest_bytes(
                     f"{row.order_date}T12:00:00Z",
                 ),
             )
+            if cur.lastrowid is None:
+                raise RuntimeError(f"Insert into orders failed for order_code '{row.order_code}'.")
             order_id = int(cur.lastrowid)
             conn.execute(
                 """

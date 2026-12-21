@@ -10,9 +10,13 @@ import type { AnalyticsSnapshot, CleaningReport, ProductMetric, SegmentName } fr
 const moneyFmt = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const intFmt = new Intl.NumberFormat("en-US");
 
+type ViewState =
+  | { kind: "loading" }
+  | { kind: "error"; message: string }
+  | { kind: "ready"; snapshot: AnalyticsSnapshot; liveMode: boolean };
+
 interface AppState {
-  snapshot: AnalyticsSnapshot | null;
-  liveMode: boolean;
+  view: ViewState;
   locale: Locale;
   trendMetric: TrendMetric;
   segment: "all" | SegmentName;
@@ -22,8 +26,7 @@ interface AppState {
 }
 
 const state: AppState = {
-  snapshot: null,
-  liveMode: false,
+  view: { kind: "loading" },
   locale: "en",
   trendMetric: "revenue",
   segment: "all",
@@ -31,6 +34,38 @@ const state: AppState = {
   uploadedFile: null,
   lastTrigger: null
 };
+
+function currentSnapshot(): AnalyticsSnapshot | null {
+  return state.view.kind === "ready" ? state.view.snapshot : null;
+}
+
+function isLiveMode(): boolean {
+  return state.view.kind === "ready" && state.view.liveMode;
+}
+
+// Single state transition entry point keeps loading, error, and ready DOM containers mutually exclusive.
+function applyViewState(view: ViewState): void {
+  state.view = view;
+  if (view.kind === "loading") {
+    el("loadingState").hidden = false;
+    el("errorState").hidden = true;
+    el("appContent").hidden = true;
+    el("runtimeBadge").textContent = tr("runtimeLoading");
+    return;
+  }
+  if (view.kind === "error") {
+    el("loadingState").hidden = true;
+    el("errorState").hidden = false;
+    el("appContent").hidden = true;
+    el("errorMessage").textContent = view.message;
+    el("runtimeBadge").textContent = tr("errorTitle");
+    return;
+  }
+  renderSnapshot(view.snapshot, view.liveMode);
+  el("loadingState").hidden = true;
+  el("errorState").hidden = true;
+  el("appContent").hidden = false;
+}
 
 function el<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -83,7 +118,7 @@ function applyStaticTranslations(): void {
   el<HTMLButtonElement>("closeDialogBtn").setAttribute("aria-label", tr("closeDialogAria"));
   const currentTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
   setTheme(currentTheme);
-  if (!state.snapshot) {
+  if (state.view.kind === "loading") {
     el("runtimeBadge").textContent = tr("runtimeLoading");
   }
 }
@@ -96,8 +131,8 @@ function setLocale(locale: Locale): void {
     void 0;
   }
   applyStaticTranslations();
-  if (state.snapshot) {
-    renderSnapshot(state.snapshot);
+  if (state.view.kind === "ready") {
+    renderSnapshot(state.view.snapshot, state.view.liveMode);
   }
   if (state.lastCleanReport) {
     renderCleanReport(state.lastCleanReport);
@@ -141,10 +176,10 @@ function localizedSegment(seg: string): string {
   return seg.toUpperCase();
 }
 
-function renderOverview(snap: AnalyticsSnapshot): void {
+function renderOverview(snap: AnalyticsSnapshot, liveMode: boolean): void {
   el("datasetNotice").textContent = tr("datasetNotice");
   el("snapshotMeta").textContent = `${tr("metaEngine")}: ${snap.metadata.database_engine} | ${tr("metaSchema")} v${snap.metadata.schema_version} | ${tr("metaGenerated")}: ${snap.metadata.generated_at}`;
-  el("runtimeBadge").textContent = state.liveMode ? tr("runtimeLive") : tr("runtimeStatic");
+  el("runtimeBadge").textContent = liveMode ? tr("runtimeLive") : tr("runtimeStatic");
 
   el("kpiRevenue").textContent = moneyFmt.format(snap.kpis.total_revenue);
   el("kpiProfit").textContent = moneyFmt.format(snap.kpis.gross_profit);
@@ -169,7 +204,7 @@ function renderTrends(snap: AnalyticsSnapshot): void {
   el("abandonedSummary").textContent = `${snap.kpis.abandoned_carts} ${tr("abandonedLabel")} (${moneyFmt.format(snap.kpis.abandoned_value)})`;
 
   const funnel = el("funnelSummary");
-  const steps = [
+  const steps: [string, string][] = [
     [tr("funnelViews"), intFmt.format(snap.kpis.total_views)],
     [tr("funnelCartAdds"), `${intFmt.format(snap.kpis.total_cart_adds)} (${snap.kpis.view_to_cart_rate.toFixed(1)}%)`],
     [tr("funnelUnitsSold"), `${intFmt.format(snap.kpis.units_sold)} (${snap.kpis.cart_to_order_rate.toFixed(1)}%)`]
@@ -233,7 +268,7 @@ function openProductDialog(product: ProductMetric, trigger: HTMLElement): void {
 
   const metrics = document.createElement("dl");
   metrics.className = "dialog-metrics";
-  const entries = [
+  const entries: [string, string][] = [
     [tr("dialogUnitPrice"), moneyFmt.format(product.unit_price)],
     [tr("dialogUnitCost"), moneyFmt.format(product.unit_cost)],
     [tr("thRevenue"), moneyFmt.format(product.revenue)],
@@ -559,20 +594,21 @@ function renderCleanReport(report: CleaningReport): void {
 
 // Route dry-run validation to FastAPI when live or browser CSV engine when static; only live mode may commit to SQLite.
 async function executeIngest(dryRun: boolean): Promise<void> {
-  const snap = state.snapshot;
+  const snap = currentSnapshot();
   if (!snap) return;
+  const liveMode = isLiveMode();
   const feedback = el("pipelineFeedback");
   const textarea = el<HTMLTextAreaElement>("csvPreviewText");
   const commitBtn = el<HTMLButtonElement>("commitIngestBtn");
   const isXlsx = Boolean(state.uploadedFile && state.uploadedFile.name.toLowerCase().endsWith(".xlsx"));
 
-  if (!dryRun && !state.liveMode) {
+  if (!dryRun && !liveMode) {
     feedback.textContent = tr("msgCommitRequiresLive");
     return;
   }
 
   if (isXlsx && state.uploadedFile) {
-    if (!state.liveMode) {
+    if (!liveMode) {
       feedback.textContent = `${state.uploadedFile.name}: ${tr("msgXlsxRequiresLive")}`;
       return;
     }
@@ -615,7 +651,7 @@ async function executeIngest(dryRun: boolean): Promise<void> {
 
   const fileName = state.uploadedFile ? state.uploadedFile.name : "messy_orders_sample.csv";
 
-  if (state.liveMode) {
+  if (liveMode) {
     const form = new FormData();
     form.append("file", new Blob([rawText], { type: "text/csv" }), fileName);
     try {
@@ -641,12 +677,13 @@ async function executeIngest(dryRun: boolean): Promise<void> {
         feedback.textContent = `${tr("msgCommitted")}: ${report.orders_inserted ?? 0} (${report.filename}, ${report.rows_rejected} ${tr("statRejected").toLowerCase()}).`;
       }
       return;
-    } catch {
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : "network error";
       if (!dryRun) {
-        feedback.textContent = tr("msgCommitOffline");
+        feedback.textContent = `${tr("msgCommitOffline")} (${detail})`;
         return;
       }
-      feedback.textContent = tr("msgFallbackBrowser");
+      feedback.textContent = `${tr("msgFallbackBrowser")} (${detail})`;
     }
   }
 
@@ -661,38 +698,37 @@ async function executeIngest(dryRun: boolean): Promise<void> {
   feedback.textContent = `${tr("msgValidatedBrowser")}: ${report.filename} (${report.rows_accepted} ${tr("statAccepted").toLowerCase()}, ${report.rows_deduplicated} ${tr("statDedup").toLowerCase()}, ${report.rows_rejected} ${tr("statRejected").toLowerCase()}).`;
 }
 
-function renderSnapshot(loaded: AnalyticsSnapshot): void {
-  state.snapshot = loaded;
+function renderSnapshot(loaded: AnalyticsSnapshot, liveMode: boolean): void {
   populateCategoryOptions(loaded);
-  renderOverview(loaded);
+  renderOverview(loaded, liveMode);
   renderTrends(loaded);
   renderCatalog(loaded);
   renderCustomers(loaded);
   renderAudit(loaded);
   const commitBtn = el<HTMLButtonElement>("commitIngestBtn");
-  commitBtn.hidden = !state.liveMode;
-  if (!state.liveMode) commitBtn.disabled = true;
+  commitBtn.hidden = !liveMode;
+  if (!liveMode) commitBtn.disabled = true;
 }
 
 async function refreshLiveSnapshot(): Promise<void> {
   const resp = await fetch("/api/v1/snapshot");
-  if (!resp.ok) return;
+  if (!resp.ok) {
+    throw new Error(`Snapshot refresh failed with HTTP ${resp.status}`);
+  }
   const contentType = resp.headers.get("content-type") ?? "";
-  if (!contentType.includes("application/json")) return;
-  const parsed = (await resp.json()) as AnalyticsSnapshot;
-  if (!("kpis" in parsed)) return;
-  state.liveMode = true;
-  renderSnapshot(parsed);
+  if (!contentType.includes("application/json")) {
+    throw new Error(`Snapshot refresh expected JSON, got '${contentType || "unknown"}'`);
+  }
+  const parsed = (await resp.json()) as Partial<AnalyticsSnapshot>;
+  if (!parsed || typeof parsed !== "object" || !("kpis" in parsed) || !("products" in parsed)) {
+    throw new Error("Snapshot refresh payload is missing required analytics fields");
+  }
+  applyViewState({ kind: "ready", snapshot: parsed as AnalyticsSnapshot, liveMode: true });
 }
 
 // Probe live FastAPI backend with Content-Type/schema guards; degrade cleanly to static snapshot on Cloudflare Workers.
 async function loadData(): Promise<void> {
-  el("loadingState").hidden = false;
-  el("errorState").hidden = true;
-  el("appContent").hidden = true;
-
-  let loaded: AnalyticsSnapshot | null = null;
-  let live = false;
+  applyViewState({ kind: "loading" });
 
   try {
     const ctrl = new AbortController();
@@ -703,34 +739,27 @@ async function loadData(): Promise<void> {
     if (resp.ok && contentType.includes("application/json")) {
       const candidate = (await resp.json()) as Partial<AnalyticsSnapshot>;
       if (candidate && typeof candidate === "object" && "kpis" in candidate && "products" in candidate) {
-        loaded = candidate as AnalyticsSnapshot;
-        live = true;
+        applyViewState({ kind: "ready", snapshot: candidate as AnalyticsSnapshot, liveMode: true });
+        return;
       }
     }
   } catch {
-    live = false;
+    void 0;
   }
 
-  if (!loaded) {
-    try {
-      const fallback = await fetch("/data/analytics_snapshot.json");
-      if (!fallback.ok) {
-        throw new Error(`Static snapshot returned HTTP ${fallback.status}`);
-      }
-      loaded = (await fallback.json()) as AnalyticsSnapshot;
-    } catch (err) {
-      el("loadingState").hidden = true;
-      el("errorState").hidden = false;
-      el("errorMessage").textContent = err instanceof Error ? err.message : tr("errorCopy");
-      return;
+  try {
+    const fallback = await fetch("/data/analytics_snapshot.json");
+    if (!fallback.ok) {
+      throw new Error(`Static snapshot returned HTTP ${fallback.status}`);
     }
+    const loaded = (await fallback.json()) as AnalyticsSnapshot;
+    applyViewState({ kind: "ready", snapshot: loaded, liveMode: false });
+  } catch (err) {
+    applyViewState({
+      kind: "error",
+      message: err instanceof Error ? err.message : tr("errorCopy")
+    });
   }
-
-  state.liveMode = live;
-  renderSnapshot(loaded);
-
-  el("loadingState").hidden = true;
-  el("appContent").hidden = false;
 }
 
 function bindEvents(): void {
@@ -748,14 +777,16 @@ function bindEvents(): void {
   });
 
   el("exportProductsBtn").addEventListener("click", () => {
-    if (!state.snapshot) return;
-    const rows = state.snapshot.products as unknown as Record<string, unknown>[];
+    const snap = currentSnapshot();
+    if (!snap) return;
+    const rows = snap.products as unknown as Record<string, unknown>[];
     triggerCsvDownload("axion_products.csv", serializeCsv(Object.keys(rows[0] ?? {}), rows));
   });
 
   el("exportCustomersBtn").addEventListener("click", () => {
-    if (!state.snapshot) return;
-    const rows = state.snapshot.customers as unknown as Record<string, unknown>[];
+    const snap = currentSnapshot();
+    if (!snap) return;
+    const rows = snap.customers as unknown as Record<string, unknown>[];
     triggerCsvDownload("axion_customers_rfm.csv", serializeCsv(Object.keys(rows[0] ?? {}), rows));
   });
 
@@ -768,8 +799,9 @@ function bindEvents(): void {
         other.classList.toggle("is-active", active);
         other.setAttribute("aria-pressed", String(active));
       });
-      if (state.snapshot) {
-        renderTrendChart(el("trendChart"), state.snapshot.daily_trend, metric, el("chartReadout"), {
+      const snap = currentSnapshot();
+      if (snap) {
+        renderTrendChart(el("trendChart"), snap.daily_trend, metric, el("chartReadout"), {
           peak: tr("chartPeak"),
           orders: tr("chartOrdersUnit"),
           views: tr("chartViewsUnit")
@@ -779,7 +811,8 @@ function bindEvents(): void {
   });
 
   const refreshCatalog = () => {
-    if (state.snapshot) renderCatalog(state.snapshot);
+    const snap = currentSnapshot();
+    if (snap) renderCatalog(snap);
   };
   el("searchInput").addEventListener("input", refreshCatalog);
   el("categoryFilter").addEventListener("change", refreshCatalog);
@@ -808,7 +841,8 @@ function bindEvents(): void {
         other.classList.toggle("is-active", active);
         other.setAttribute("aria-pressed", String(active));
       });
-      if (state.snapshot) renderCustomers(state.snapshot);
+      const snap = currentSnapshot();
+      if (snap) renderCustomers(snap);
     });
   });
 
@@ -826,11 +860,12 @@ function bindEvents(): void {
   });
 
   el("loadSampleBtn").addEventListener("click", () => {
-    if (!state.snapshot) return;
+    const snap = currentSnapshot();
+    if (!snap) return;
     state.uploadedFile = null;
     el<HTMLInputElement>("csvFileInput").value = "";
     el<HTMLButtonElement>("commitIngestBtn").disabled = true;
-    el<HTMLTextAreaElement>("csvPreviewText").value = state.snapshot.sample_messy_csv;
+    el<HTMLTextAreaElement>("csvPreviewText").value = snap.sample_messy_csv;
     el("pipelineFeedback").textContent = tr("msgSampleLoaded");
   });
 
@@ -842,7 +877,7 @@ function bindEvents(): void {
     if (!file) return;
     if (file.name.toLowerCase().endsWith(".xlsx")) {
       el<HTMLTextAreaElement>("csvPreviewText").value = "";
-      el("pipelineFeedback").textContent = state.liveMode
+      el("pipelineFeedback").textContent = isLiveMode()
         ? `${tr("msgLoadedFile")} ${file.name}. ${tr("msgSelectedXlsxLive")}`
         : `${file.name}: ${tr("msgXlsxRequiresLive")}`;
       return;
@@ -861,9 +896,10 @@ function bindEvents(): void {
   });
 
   el("downloadCleanedBtn").addEventListener("click", () => {
-    if (!state.lastCleanReport || state.lastCleanReport.valid_rows.length === 0) return;
+    const first = state.lastCleanReport?.valid_rows[0];
+    if (!state.lastCleanReport || !first) return;
     const rows = state.lastCleanReport.valid_rows as unknown as Record<string, unknown>[];
-    triggerCsvDownload("axion_cleaned_orders.csv", serializeCsv(Object.keys(rows[0]), rows));
+    triggerCsvDownload("axion_cleaned_orders.csv", serializeCsv(Object.keys(first), rows));
   });
 
   el("downloadQuarantineBtn").addEventListener("click", () => {
@@ -878,7 +914,7 @@ function bindEvents(): void {
   });
 }
 
-initLocale();
 initTheme();
+initLocale();
 bindEvents();
 void loadData();

@@ -33,9 +33,9 @@ describe("cleanCsvText", () => {
     expect(report.rows_accepted).toBe(2);
     expect(report.rows_deduplicated).toBe(1);
     expect(report.rows_rejected).toBe(4);
-    expect(report.valid_rows[0].line_total).toBe(1749.99);
-    expect(report.valid_rows[1].order_date).toBe("2026-12-17");
-    expect(report.valid_rows[1].status).toBe("paid");
+    expect(report.valid_rows[0]?.line_total).toBe(1749.99);
+    expect(report.valid_rows[1]?.order_date).toBe("2026-12-17");
+    expect(report.valid_rows[1]?.status).toBe("paid");
     expect(report.rejected_rows.map((r) => r.field)).toEqual(["customer_email", "sku", "quantity", "order_date"]);
   });
   it("returns empty failed report for header-only or blank CSV input", () => {

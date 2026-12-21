@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-12-20T04:22:21Z",
+    "generated_at": "2026-12-20T19:21:58Z",
     "database_engine": "sqlite",
     "schema_version": 2,
     "period_days": 30,
@@ -29,212 +29,212 @@
     {
       "date": "2026-11-21",
       "orders": 1,
-      "revenue": 399.99,
-      "units_sold": 1,
-      "views": 12
+      "revenue": 2369.96,
+      "units_sold": 4,
+      "views": 14
     },
     {
       "date": "2026-11-22",
-      "orders": 0,
-      "revenue": 0.0,
-      "units_sold": 0,
-      "views": 5
+      "orders": 1,
+      "revenue": 399.99,
+      "units_sold": 1,
+      "views": 8
     },
     {
       "date": "2026-11-23",
       "orders": 0,
       "revenue": 0.0,
       "units_sold": 0,
-      "views": 7
+      "views": 8
     },
     {
       "date": "2026-11-24",
-      "orders": 1,
-      "revenue": 429.99,
-      "units_sold": 1,
-      "views": 7
+      "orders": 0,
+      "revenue": 0.0,
+      "units_sold": 0,
+      "views": 6
     },
     {
       "date": "2026-11-25",
+      "orders": 1,
+      "revenue": 429.99,
+      "units_sold": 1,
+      "views": 6
+    },
+    {
+      "date": "2026-11-26",
       "orders": 0,
       "revenue": 0.0,
       "units_sold": 0,
       "views": 8
     },
     {
-      "date": "2026-11-26",
+      "date": "2026-11-27",
       "orders": 1,
       "revenue": 1399.97,
       "units_sold": 3,
-      "views": 20
-    },
-    {
-      "date": "2026-11-27",
-      "orders": 0,
-      "revenue": 0.0,
-      "units_sold": 0,
-      "views": 17
+      "views": 25
     },
     {
       "date": "2026-11-28",
-      "orders": 1,
-      "revenue": 1429.97,
-      "units_sold": 3,
-      "views": 17
+      "orders": 0,
+      "revenue": 0.0,
+      "units_sold": 0,
+      "views": 16
     },
     {
       "date": "2026-11-29",
       "orders": 1,
-      "revenue": 459.96,
-      "units_sold": 4,
-      "views": 16
+      "revenue": 1429.97,
+      "units_sold": 3,
+      "views": 15
     },
     {
       "date": "2026-11-30",
       "orders": 1,
-      "revenue": 1099.96,
+      "revenue": 459.96,
       "units_sold": 4,
-      "views": 18
+      "views": 22
     },
     {
       "date": "2026-12-01",
-      "orders": 0,
-      "revenue": 0.0,
-      "units_sold": 0,
-      "views": 9
+      "orders": 1,
+      "revenue": 1099.96,
+      "units_sold": 4,
+      "views": 8
     },
     {
       "date": "2026-12-02",
-      "orders": 1,
-      "revenue": 1069.94,
-      "units_sold": 6,
-      "views": 14
+      "orders": 0,
+      "revenue": 0.0,
+      "units_sold": 0,
+      "views": 15
     },
     {
       "date": "2026-12-03",
-      "orders": 1,
-      "revenue": 2379.96,
-      "units_sold": 4,
-      "views": 19
+      "orders": 2,
+      "revenue": 3449.9,
+      "units_sold": 10,
+      "views": 10
     },
     {
       "date": "2026-12-04",
-      "orders": 4,
-      "revenue": 1179.95,
-      "units_sold": 5,
-      "views": 27
+      "orders": 2,
+      "revenue": 769.98,
+      "units_sold": 2,
+      "views": 32
     },
     {
       "date": "2026-12-05",
-      "orders": 6,
-      "revenue": 3121.9,
-      "units_sold": 10,
-      "views": 19
+      "orders": 2,
+      "revenue": 409.97,
+      "units_sold": 3,
+      "views": 20
     },
     {
       "date": "2026-12-06",
-      "orders": 7,
-      "revenue": 3886.34,
-      "units_sold": 16,
-      "views": 25
+      "orders": 10,
+      "revenue": 5446.8,
+      "units_sold": 20,
+      "views": 18
     },
     {
       "date": "2026-12-07",
-      "orders": 4,
-      "revenue": 5780.41,
-      "units_sold": 9,
-      "views": 27
+      "orders": 3,
+      "revenue": 1561.44,
+      "units_sold": 6,
+      "views": 28
     },
     {
       "date": "2026-12-08",
-      "orders": 5,
-      "revenue": 3952.86,
-      "units_sold": 14,
-      "views": 18
+      "orders": 4,
+      "revenue": 5780.41,
+      "units_sold": 9,
+      "views": 21
     },
     {
       "date": "2026-12-09",
       "orders": 6,
-      "revenue": 4807.89,
-      "units_sold": 11,
-      "views": 33
-    },
-    {
-      "date": "2026-12-10",
-      "orders": 2,
-      "revenue": 2549.94,
-      "units_sold": 6,
+      "revenue": 5172.83,
+      "units_sold": 17,
       "views": 26
     },
     {
-      "date": "2026-12-11",
-      "orders": 0,
-      "revenue": 0.0,
-      "units_sold": 0,
+      "date": "2026-12-10",
+      "orders": 5,
+      "revenue": 3587.92,
+      "units_sold": 8,
       "views": 27
+    },
+    {
+      "date": "2026-12-11",
+      "orders": 2,
+      "revenue": 2549.94,
+      "units_sold": 6,
+      "views": 30
     },
     {
       "date": "2026-12-12",
       "orders": 2,
       "revenue": 1034.97,
       "units_sold": 3,
-      "views": 25
+      "views": 26
     },
     {
       "date": "2026-12-13",
-      "orders": 1,
-      "revenue": 359.98,
-      "units_sold": 2,
-      "views": 27
+      "orders": 0,
+      "revenue": 0.0,
+      "units_sold": 0,
+      "views": 24
     },
     {
       "date": "2026-12-14",
       "orders": 1,
-      "revenue": 541.49,
-      "units_sold": 1,
-      "views": 27
+      "revenue": 359.98,
+      "units_sold": 2,
+      "views": 29
     },
     {
       "date": "2026-12-15",
-      "orders": 2,
-      "revenue": 988.44,
-      "units_sold": 6,
-      "views": 27
+      "orders": 1,
+      "revenue": 541.49,
+      "units_sold": 1,
+      "views": 25
     },
     {
       "date": "2026-12-16",
-      "orders": 5,
-      "revenue": 5883.88,
-      "units_sold": 12,
-      "views": 22
+      "orders": 3,
+      "revenue": 2788.41,
+      "units_sold": 9,
+      "views": 24
     },
     {
       "date": "2026-12-17",
       "orders": 5,
-      "revenue": 10322.85,
-      "units_sold": 15,
-      "views": 27
+      "revenue": 8045.38,
+      "units_sold": 12,
+      "views": 29
     },
     {
       "date": "2026-12-18",
-      "orders": 2,
-      "revenue": 789.45,
-      "units_sold": 5,
-      "views": 21
+      "orders": 4,
+      "revenue": 6361.38,
+      "units_sold": 12,
+      "views": 23
     },
     {
       "date": "2026-12-19",
-      "orders": 3,
-      "revenue": 2319.44,
-      "units_sold": 6,
-      "views": 19
+      "orders": 4,
+      "revenue": 2529.43,
+      "units_sold": 7,
+      "views": 22
     },
     {
       "date": "2026-12-20",
-      "orders": 0,
-      "revenue": 0.0,
-      "units_sold": 0,
-      "views": 3
+      "orders": 1,
+      "revenue": 579.46,
+      "units_sold": 4,
+      "views": 12
     }
   ],
   "categories": [
@@ -665,9 +665,9 @@
       "total_spend": 5926.87,
       "avg_order_value": 1185.37,
       "views_count": 21,
-      "recency_days": 3,
+      "recency_days": 2,
       "rfm_score": 5,
-      "last_order_date": "2026-12-17"
+      "last_order_date": "2026-12-18"
     },
     {
       "customer_id": 6,
@@ -680,9 +680,9 @@
       "total_spend": 5299.39,
       "avg_order_value": 1324.85,
       "views_count": 26,
-      "recency_days": 1,
+      "recency_days": 0,
       "rfm_score": 5,
-      "last_order_date": "2026-12-19"
+      "last_order_date": "2026-12-20"
     },
     {
       "customer_id": 5,
@@ -695,9 +695,9 @@
       "total_spend": 4874.41,
       "avg_order_value": 974.88,
       "views_count": 23,
-      "recency_days": 2,
+      "recency_days": 1,
       "rfm_score": 5,
-      "last_order_date": "2026-12-18"
+      "last_order_date": "2026-12-19"
     },
     {
       "customer_id": 11,
@@ -710,9 +710,9 @@
       "total_spend": 4679.89,
       "avg_order_value": 1559.96,
       "views_count": 10,
-      "recency_days": 3,
+      "recency_days": 2,
       "rfm_score": 5,
-      "last_order_date": "2026-12-17"
+      "last_order_date": "2026-12-18"
     },
     {
       "customer_id": 2,
@@ -740,9 +740,9 @@
       "total_spend": 3449.92,
       "avg_order_value": 1149.97,
       "views_count": 17,
-      "recency_days": 13,
+      "recency_days": 12,
       "rfm_score": 5,
-      "last_order_date": "2026-12-07"
+      "last_order_date": "2026-12-08"
     },
     {
       "customer_id": 4,
@@ -755,9 +755,9 @@
       "total_spend": 3323.42,
       "avg_order_value": 664.68,
       "views_count": 20,
-      "recency_days": 6,
+      "recency_days": 5,
       "rfm_score": 5,
-      "last_order_date": "2026-12-14"
+      "last_order_date": "2026-12-15"
     },
     {
       "customer_id": 14,
@@ -770,9 +770,9 @@
       "total_spend": 3089.94,
       "avg_order_value": 1029.98,
       "views_count": 14,
-      "recency_days": 4,
+      "recency_days": 3,
       "rfm_score": 5,
-      "last_order_date": "2026-12-16"
+      "last_order_date": "2026-12-17"
     },
     {
       "customer_id": 10,
@@ -800,9 +800,9 @@
       "total_spend": 2569.95,
       "avg_order_value": 1284.97,
       "views_count": 17,
-      "recency_days": 3,
+      "recency_days": 2,
       "rfm_score": 4,
-      "last_order_date": "2026-12-17"
+      "last_order_date": "2026-12-18"
     },
     {
       "customer_id": 8,
@@ -815,9 +815,9 @@
       "total_spend": 2489.92,
       "avg_order_value": 829.97,
       "views_count": 13,
-      "recency_days": 11,
+      "recency_days": 10,
       "rfm_score": 4,
-      "last_order_date": "2026-12-09"
+      "last_order_date": "2026-12-10"
     },
     {
       "customer_id": 22,
@@ -830,9 +830,9 @@
       "total_spend": 2369.96,
       "avg_order_value": 2369.96,
       "views_count": 6,
-      "recency_days": 30,
+      "recency_days": 29,
       "rfm_score": 2,
-      "last_order_date": "2026-11-20"
+      "last_order_date": "2026-11-21"
     },
     {
       "customer_id": 3,
@@ -845,9 +845,9 @@
       "total_spend": 2279.42,
       "avg_order_value": 455.88,
       "views_count": 24,
-      "recency_days": 2,
+      "recency_days": 1,
       "rfm_score": 5,
-      "last_order_date": "2026-12-18"
+      "last_order_date": "2026-12-19"
     },
     {
       "customer_id": 7,
@@ -875,9 +875,9 @@
       "total_spend": 1809.96,
       "avg_order_value": 904.98,
       "views_count": 17,
-      "recency_days": 3,
+      "recency_days": 2,
       "rfm_score": 4,
-      "last_order_date": "2026-12-17"
+      "last_order_date": "2026-12-18"
     },
     {
       "customer_id": 15,
@@ -890,9 +890,9 @@
       "total_spend": 1749.93,
       "avg_order_value": 583.31,
       "views_count": 14,
-      "recency_days": 14,
+      "recency_days": 13,
       "rfm_score": 4,
-      "last_order_date": "2026-12-06"
+      "last_order_date": "2026-12-07"
     },
     {
       "customer_id": 12,
@@ -905,9 +905,9 @@
       "total_spend": 1559.94,
       "avg_order_value": 779.97,
       "views_count": 12,
-      "recency_days": 12,
+      "recency_days": 11,
       "rfm_score": 4,
-      "last_order_date": "2026-12-08"
+      "last_order_date": "2026-12-09"
     },
     {
       "customer_id": 21,
@@ -920,9 +920,9 @@
       "total_spend": 1399.97,
       "avg_order_value": 1399.97,
       "views_count": 6,
-      "recency_days": 24,
+      "recency_days": 23,
       "rfm_score": 2,
-      "last_order_date": "2026-11-26"
+      "last_order_date": "2026-11-27"
     },
     {
       "customer_id": 9,
@@ -935,9 +935,9 @@
       "total_spend": 959.95,
       "avg_order_value": 479.98,
       "views_count": 10,
-      "recency_days": 5,
+      "recency_days": 4,
       "rfm_score": 4,
-      "last_order_date": "2026-12-15"
+      "last_order_date": "2026-12-16"
     },
     {
       "customer_id": 18,
@@ -950,9 +950,9 @@
       "total_spend": 779.97,
       "avg_order_value": 389.99,
       "views_count": 11,
-      "recency_days": 4,
+      "recency_days": 3,
       "rfm_score": 3,
-      "last_order_date": "2026-12-16"
+      "last_order_date": "2026-12-17"
     },
     {
       "customer_id": 19,
@@ -965,9 +965,9 @@
       "total_spend": 429.99,
       "avg_order_value": 429.99,
       "views_count": 7,
-      "recency_days": 26,
+      "recency_days": 25,
       "rfm_score": 2,
-      "last_order_date": "2026-11-24"
+      "last_order_date": "2026-11-25"
     },
     {
       "customer_id": 20,
@@ -980,9 +980,9 @@
       "total_spend": 399.99,
       "avg_order_value": 399.99,
       "views_count": 7,
-      "recency_days": 29,
+      "recency_days": 28,
       "rfm_score": 2,
-      "last_order_date": "2026-11-21"
+      "last_order_date": "2026-11-22"
     },
     {
       "customer_id": 26,
@@ -1085,7 +1085,7 @@
       "rows_deduplicated": 0,
       "rows_rejected": 0,
       "status": "completed",
-      "created_at": "2026-12-20T04:22:20Z"
+      "created_at": "2026-12-20T19:21:57Z"
     }
   ],
   "sample_messy_csv": "\"  Order ID \",\"order date\",\"Customer Email\",\"Customer Name\",Country,\"PRODUCT SKU\",Qty,\"Unit Price\",Discount,Status\nAX-IMP-9001,2026-12-18,  ELENA.MORALES@EXAMPLE.TEST ,  elena morales ,us,gpu-rtx4090-24g,1,\"$1,799.99\",$50.00,PAID\nAX-IMP-9001,2026-12-18,elena.morales@example.test,Elena Morales,US,GPU-RTX4090-24G,1,1799.99,50,paid\nAX-IMP-9002,12/17/2026,lucas.new@example.test,Lucas Fernandez,es,ssd-990pro-2tb,2,$179.99,,Paid\nAX-IMP-9003,2026/12/16,priya.nair@example.test,Priya Nair,ca,CPU-R7-7800X3D,1,399.99,$0.00,pending\nAX-IMP-9004,2026-12-15,bad-email-format,Broken Row,US,RAM-DDR5-32G-6000,1,114.99,0,paid\nAX-IMP-9005,2026-12-15,marcus.reed@example.test,Marcus Reed,US,UNKNOWN-SKU-999,1,99.99,0,paid\nAX-IMP-9006,2026-12-14,camila.torres@example.test,Camila Torres,MX,MB-ASUS-Z790,-2,429.99,0,paid\nAX-IMP-9007,2026-12-14,daniel.kim@example.test,Daniel Kim,CA,MON-XIAOMI-G34,1,$349.99,20,completed\nAX-IMP-9007,12/14/2026,daniel.kim@example.test,Daniel Kim,CA,MON-XIAOMI-G34,1,349.99,20.00,paid\nAX-IMP-9008,2026-12-13,noah.patel@example.test,Noah Patel,US,RAM-CORSAIR-64G,1,$219.99,10,Paid\nAX-IMP-9009,not-a-date,hannah.weber@example.test,Hannah Weber,DE,MOU-HP-WIRELESS,3,29.99,0,paid\nAX-IMP-9010,2026-12-12,mateo.silva@example.test,Mateo Silva,CL,CPU-I9-14900K,1,$569.99,0,paid\n"

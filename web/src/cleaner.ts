@@ -102,7 +102,8 @@ function parseDate(raw: string): string {
 
 function normalizeName(raw: string, email: string): string {
   const trimmed = raw.trim().replace(/\s+/g, " ");
-  const source = trimmed || email.split("@")[0].replace(/[._]/g, " ");
+  const emailLocal = email.split("@")[0] ?? "";
+  const source = trimmed || emailLocal.replace(/[._]/g, " ");
   return source
     .split(" ")
     .filter(Boolean)
@@ -181,7 +182,7 @@ export function cleanCsvText(csvText: string, validSkus: Set<string>, filename =
     };
   }
 
-  const headers = matrix[0];
+  const headers = matrix[0] ?? [];
   const columnMapping: Record<string, string> = {};
   for (const header of headers) {
     columnMapping[header] = normalizeHeader(header);
@@ -195,12 +196,13 @@ export function cleanCsvText(csvText: string, validSkus: Set<string>, filename =
   for (let i = 1; i < matrix.length; i += 1) {
     const rawValues: Record<string, string> = {};
     const normalized: Record<string, string> = {};
-    const cells = matrix[i];
+    const cells = matrix[i] ?? [];
 
     for (let c = 0; c < headers.length; c += 1) {
+      const header = headers[c] ?? "";
       const val = (cells[c] ?? "").trim();
-      rawValues[headers[c]] = val;
-      normalized[normalizeHeader(headers[c])] = val;
+      rawValues[header] = val;
+      normalized[normalizeHeader(header)] = val;
     }
 
     const rowNumber = i + 1;

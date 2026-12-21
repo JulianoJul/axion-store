@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -13,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 
 from axion import __version__
 from axion.config import Settings
-from axion.db import get_schema_version, get_table_counts, session
+from axion.db import get_schema_version, get_table_counts, init_schema, session
 from axion.pipeline.analytics import build_analytics_snapshot
 from axion.pipeline.export import REPORT_NAMES, render_csv_string, snapshot_tables
 from axion.pipeline.ingest import ingest_bytes
@@ -24,11 +25,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     cfg = settings or Settings.from_env()
 
     @asynccontextmanager
-    async def lifespan(_: FastAPI):
-        if cfg.auto_seed_demo and not cfg.db_path.exists():
-            seed_database(cfg.db_path, reset=False, sample_dir=cfg.sample_dir)
-        elif not cfg.db_path.exists():
-            seed_database(cfg.db_path, reset=False, sample_dir=cfg.sample_dir)
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        if not cfg.db_path.exists():
+            if cfg.auto_seed_demo:
+                seed_database(cfg.db_path, reset=False, sample_dir=cfg.sample_dir)
+            else:
+                init_schema(cfg.db_path, reset=False)
         yield
 
     app = FastAPI(
@@ -49,9 +51,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = cfg
 
     @app.get("/health")
-    def health() -> dict:
+    def health() -> dict[str, Any]:
         if not cfg.db_path.exists():
-            seed_database(cfg.db_path, reset=False, sample_dir=cfg.sample_dir)
+            if cfg.auto_seed_demo:
+                seed_database(cfg.db_path, reset=False, sample_dir=cfg.sample_dir)
+            else:
+                init_schema(cfg.db_path, reset=False)
         return {
             "status": "ok",
             "version": __version__,
@@ -61,7 +66,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         }
 
     @app.get("/api/v1/snapshot")
-    def get_snapshot() -> dict:
+    def get_snapshot() -> dict[str, Any]:
         return build_analytics_snapshot(cfg.db_path).model_dump()
 
     @app.get("/api/v1/products")
@@ -70,7 +75,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         category: str = Query(default=""),
         stock_status: str = Query(default=""),
         sort: str = Query(default="revenue_desc"),
-    ) -> dict:
+    ) -> dict[str, Any]:
         items = build_analytics_snapshot(cfg.db_path).products
         query = q.strip().lower()
         if query:
@@ -98,7 +103,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"count": len(items), "items": [p.model_dump() for p in items]}
 
     @app.get("/api/v1/customers")
-    def list_customers(segment: str = Query(default="all")) -> dict:
+    def list_customers(segment: str = Query(default="all")) -> dict[str, Any]:
         snap = build_analytics_snapshot(cfg.db_path)
         items = snap.customers
         if segment and segment != "all":
@@ -110,7 +115,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         }
 
     @app.get("/api/v1/audit")
-    def get_audit() -> dict:
+    def get_audit() -> dict[str, Any]:
         snap = build_analytics_snapshot(cfg.db_path)
         with session(cfg.db_path) as conn:
             logs = [
@@ -149,7 +154,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def ingest_upload(
         file: Annotated[UploadFile, File()],
         dry_run: bool = Query(default=True),
-    ) -> dict:
+    ) -> dict[str, Any]:
         filename = Path(file.filename or "upload.csv").name
         suffix = Path(filename).suffix.lower()
         if suffix not in (".csv", ".xlsx"):

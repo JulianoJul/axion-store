@@ -20,7 +20,7 @@ from axion.pipeline.seed import seed_database
 
 def main(argv: list[str] | None = None) -> int:
     settings = Settings.from_env()
-    parser = argparse.ArgumentParser(prog="axion", description="Axion Store v2.0 CLI")
+    parser = argparse.ArgumentParser(prog="axion", description="Axion Store CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
     seed_p = sub.add_parser("seed", help="Seed synthetic PC hardware e-commerce data")
@@ -69,15 +69,15 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "eval":
-        report = run_evals(args.db)
+        eval_report = run_evals(args.db)
         if args.json:
-            print(json.dumps(report.model_dump(), indent=2))
+            print(json.dumps(eval_report.model_dump(), indent=2))
         else:
-            for check in report.checks:
+            for check in eval_report.checks:
                 marker = "PASS" if check.passed else "FAIL"
                 print(f"[{marker}] {check.name}: {check.detail}")
-            print(f"Summary: {report.passed_checks}/{report.total_checks} checks passed.")
-        return 0 if report.passed else 1
+            print(f"Summary: {eval_report.passed_checks}/{eval_report.total_checks} checks passed.")
+        return 0 if eval_report.passed else 1
 
     if args.command == "serve":
         app = create_app(settings)

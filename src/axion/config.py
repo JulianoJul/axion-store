@@ -1,4 +1,4 @@
-"""Environment-backed runtime configuration for Axion Store v2.0."""
+"""Environment-backed runtime configuration for Axion Store."""
 
 from __future__ import annotations
 

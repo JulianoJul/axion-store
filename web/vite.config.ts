@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   server: {
@@ -8,8 +8,14 @@ export default defineConfig({
       "/health": "http://127.0.0.1:8000"
     }
   },
+  preview: {
+    proxy: {}
+  },
   build: {
     outDir: "dist",
     emptyOutDir: true
+  },
+  test: {
+    exclude: ["node_modules/**", "dist/**", "tests/e2e/**"]
   }
 });

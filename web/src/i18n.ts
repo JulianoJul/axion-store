@@ -153,7 +153,7 @@ const EN = {
   thTimestamp: "Timestamp",
   zeroQuarantined: "Zero quarantined rows.",
   zeroAccepted: "No valid rows accepted.",
-  footerCopy: "Axion Store v2.0 by Juliano Cardona. Synthetic PC hardware dataset for analytics and automation demonstration.",
+  footerCopy: "Axion Store v2.1 by Juliano Cardona. Synthetic PC hardware dataset for analytics and automation demonstration.",
   footerPortfolio: "Portfolio",
   footerGithub: "GitHub",
   footerDocs: "Documentation",
@@ -341,7 +341,7 @@ const ES: Record<TranslationKey, string> = {
   thTimestamp: "Fecha y hora",
   zeroQuarantined: "Cero filas en cuarentena.",
   zeroAccepted: "Ninguna fila válida aceptada.",
-  footerCopy: "Axion Store v2.0 por Juliano Cardona. Conjunto de datos sintético de hardware PC para demostración de analítica y automatización.",
+  footerCopy: "Axion Store v2.1 por Juliano Cardona. Conjunto de datos sintético de hardware PC para demostración de analítica y automatización.",
   footerPortfolio: "Portafolio",
   footerGithub: "GitHub",
   footerDocs: "Documentación",
@@ -374,7 +374,7 @@ const ES: Record<TranslationKey, string> = {
   msgSelectedXlsxLive: "Pulsa Ejecutar limpieza para validar con el parser OpenPyXL de FastAPI."
 };
 
-// Keep all source identifiers in English while supporting an optional Spanish UI view.
+// Default locale is English; Spanish UI copy is isolated here and verified for key parity in i18n.test.ts.
 export const DICTIONARIES: Record<Locale, Record<TranslationKey, string>> = {
   en: EN,
   es: ES

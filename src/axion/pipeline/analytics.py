@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Literal
 
 from axion.db import get_schema_version, session, utc_now_iso
 from axion.pipeline.seed import build_messy_sample_csv
@@ -19,9 +20,12 @@ from axion.schemas import (
     SnapshotMetadata,
 )
 
+StockStatus = Literal["critical", "low", "healthy"]
+SegmentName = Literal["vip", "active", "new", "inactive"]
+
 
 # Flag critical replenishment risk at <=50% of reorder point (minimum floor of 3 units).
-def _compute_stock_status(stock_qty: int, reorder_point: int) -> str:
+def _compute_stock_status(stock_qty: int, reorder_point: int) -> StockStatus:
     if stock_qty <= max(3, reorder_point // 2):
         return "critical"
     if stock_qty <= reorder_point:
@@ -365,6 +369,7 @@ def build_analytics_snapshot(db_path: Path, period_days: int = 30) -> AnalyticsS
             orders_count = int(row["orders_count"])
             total_spend = round(float(row["total_spend"]), 2)
             recency = max(0, int(row["recency_days"]))
+            segment: SegmentName
             if orders_count == 0:
                 segment = "new"
                 rfm_score = 1

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from axion.api.app import create_app
@@ -102,3 +104,22 @@ def test_ingest_commit_updates_snapshot_and_audit(seeded_env: Settings) -> None:
     after_runs = len(client.get("/api/v1/audit").json()["ingestion_runs"])
     assert after_orders == before_orders + 6
     assert after_runs == before_runs + 1
+
+
+def test_auto_seed_demo_false_initializes_empty_schema(tmp_path: Path) -> None:
+    cfg = Settings(
+        db_path=tmp_path / "empty.db",
+        export_dir=tmp_path / "reports",
+        sample_dir=tmp_path / "samples",
+        web_dist=tmp_path / "dist",
+        auto_seed_demo=False,
+        cors_origins=("http://localhost:5173",),
+    )
+    client = TestClient(create_app(cfg))
+    health = client.get("/health")
+    assert health.status_code == 200
+    body = health.json()
+    assert body["status"] == "ok"
+    assert body["schema_version"] == 2
+    assert body["counts"]["products"] == 0
+    assert body["counts"]["orders"] == 0

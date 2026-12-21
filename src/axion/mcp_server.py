@@ -133,11 +133,16 @@ def handle_rpc_request(db_path: Path, message: dict[str, Any]) -> dict[str, Any]
                 "error": {"code": -32602, "message": str(exc)},
             }
         except Exception as exc:
+            error_payload = {
+                "operation": "tools/call",
+                "tool": str(tool_name),
+                "error": f"{type(exc).__name__}: {exc}",
+            }
             return {
                 "jsonrpc": "2.0",
                 "id": msg_id,
                 "result": {
-                    "content": [{"type": "text", "text": json.dumps({"error": str(exc)})}],
+                    "content": [{"type": "text", "text": json.dumps(error_payload)}],
                     "isError": True,
                 },
             }
