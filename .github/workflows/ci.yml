@@ -30,6 +30,9 @@ jobs:
       - name: Lint with Ruff
         run: uv run --python 3.12 ruff check .
 
+      - name: Type-check with mypy
+        run: uv run --python 3.12 mypy src scripts
+
       - name: Run pytest suite
         run: uv run --python 3.12 pytest -v
 
@@ -43,12 +46,7 @@ jobs:
           done
 
       - name: Verify comment-mode round-trip
-        run: |
-          ./scripts/mode.sh agent
-          ./scripts/mode.sh check --mode agent
-          uv run --python 3.12 pytest -q
-          ./scripts/mode.sh human
-          ./scripts/mode.sh check --mode human
+        run: ./scripts/mode.sh verify-roundtrip
 
   web-workbench:
     runs-on: ubuntu-latest
@@ -77,6 +75,12 @@ jobs:
 
       - name: Build static bundle
         run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E tests
+        run: npm run test:e2e
 
       - name: Enforce zero em dashes in UI copy
         run: |
