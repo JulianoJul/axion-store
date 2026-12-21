@@ -23,10 +23,24 @@
     },
     {
       "placement": "before",
+      "anchor": "def _is_preserved_comment(text: str, ext: str, line_no: int = 0) -> bool:",
+      "occurrence": 0,
+      "indent": "",
+      "text": "# Preserve executable directives, license headers, and safety invariants even in agent mode."
+    },
+    {
+      "placement": "before",
       "anchor": "def switch_to_agent(root: Path) -> int:",
       "occurrence": 0,
       "indent": "",
       "text": "# Harvest only when transitioning out of human mode so repeated agent runs never clear the bank."
+    },
+    {
+      "placement": "before",
+      "anchor": "def verify_roundtrip(root: Path) -> int:",
+      "occurrence": 0,
+      "indent": "",
+      "text": "# Validate strip/restore round-trip and Python AST integrity purely in memory without touching disk."
     }
   ],
   "src/axion/config.py": [
@@ -35,7 +49,7 @@
       "anchor": "",
       "occurrence": 0,
       "indent": "",
-      "text": "\"\"\"Environment-backed runtime configuration for Axion Store v2.0.\"\"\""
+      "text": "\"\"\"Environment-backed runtime configuration for Axion Store.\"\"\""
     },
     {
       "placement": "before",
@@ -140,7 +154,7 @@
     },
     {
       "placement": "before",
-      "anchor": "def _compute_stock_status(stock_qty: int, reorder_point: int) -> str:",
+      "anchor": "def _compute_stock_status(stock_qty: int, reorder_point: int) -> StockStatus:",
       "occurrence": 0,
       "indent": "",
       "text": "# Flag critical replenishment risk at <=50% of reorder point (minimum floor of 3 units)."
@@ -280,10 +294,17 @@
       "anchor": "export const DICTIONARIES: Record<Locale, Record<TranslationKey, string>> = {",
       "occurrence": 0,
       "indent": "",
-      "text": "// Keep all source identifiers in English while supporting an optional Spanish UI view."
+      "text": "// Default locale is English; Spanish UI copy is isolated here and verified for key parity in i18n.test.ts."
     }
   ],
   "web/src/main.ts": [
+    {
+      "placement": "before",
+      "anchor": "function applyViewState(view: ViewState): void {",
+      "occurrence": 0,
+      "indent": "",
+      "text": "// Single state transition entry point keeps loading, error, and ready DOM containers mutually exclusive."
+    },
     {
       "placement": "before",
       "anchor": "async function loadData(): Promise<void> {",

@@ -6,10 +6,20 @@ import argparse
 import ast
 import io
 import json
+import re
 import sys
 import tokenize
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TypedDict
+
+
+class CommentEntry(TypedDict):
+    placement: str
+    anchor: str
+    occurrence: int
+    indent: str
+    text: str
 
 ROOT = Path(__file__).resolve().parent.parent
 TRACKED_DIRS = ("src", "web/src", "tests", "scripts")
@@ -54,6 +64,54 @@ def _line_offsets(source: str) -> list[int]:
 def _pos_to_offset(offsets: list[int], lineno: int, col: int) -> int:
     return offsets[lineno - 1] + col
 
+_PRESERVED_LICENSE_RE = re.compile(r"spdx-license-identifier:|copyright\b", re.IGNORECASE)
+_PRESERVED_INVARIANT_RE = re.compile(r"\b(?:SAFETY|INVARIANT|shortcut):")
+_PRESERVED_PY_DIRECTIVE_RE = re.compile(
+    r"^(?:type:\s*ignore|noqa|pyright:|pragma:)",
+    re.IGNORECASE,
+)
+_PRESERVED_TS_DIRECTIVE_RE = re.compile(
+    r"^(?:@ts-expect-error|@ts-ignore|eslint-disable|c8\s+ignore|<reference\b)",
+    re.IGNORECASE,
+)
+_PRESERVED_CSS_DIRECTIVE_RE = re.compile(
+    r"^(?:eslint-disable|stylelint-disable)",
+    re.IGNORECASE,
+)
+
+
+def _strip_comment_delimiters(text: str, ext: str) -> str:
+    stripped = text.strip()
+    if ext == ".py" and stripped.startswith("#"):
+        return stripped[1:].strip()
+    if ext == ".ts" and stripped.startswith("///"):
+        return stripped[3:].strip()
+    if ext == ".ts" and stripped.startswith("//"):
+        return stripped[2:].strip()
+    if stripped.startswith("/*") and stripped.endswith("*/"):
+        return stripped[2:-2].strip()
+    return stripped
+
+
+# Preserve executable directives, license headers, and safety invariants even in agent mode.
+def _is_preserved_comment(text: str, ext: str, line_no: int = 0) -> bool:
+    raw = text.strip()
+    if ext == ".py" and line_no == 1 and raw.startswith("#!"):
+        return True
+    body = _strip_comment_delimiters(raw, ext)
+    if _PRESERVED_LICENSE_RE.search(body):
+        return True
+    if _PRESERVED_INVARIANT_RE.search(body):
+        return True
+    if ext == ".py" and _PRESERVED_PY_DIRECTIVE_RE.match(body):
+        return True
+    if ext == ".ts" and _PRESERVED_TS_DIRECTIVE_RE.match(body):
+        return True
+    if ext == ".css" and _PRESERVED_CSS_DIRECTIVE_RE.match(body):
+        return True
+    return False
+
+
 def _scan_python_spans(source: str) -> list[Span]:
     offsets = _line_offsets(source)
     spans: list[Span] = []
@@ -65,7 +123,7 @@ def _scan_python_spans(source: str) -> list[Span]:
 
     for tok in tokens:
         if tok.type == tokenize.COMMENT:
-            if tok.start[0] == 1 and tok.start[1] == 0 and tok.string.startswith("#!"):
+            if _is_preserved_comment(tok.string, ".py", line_no=tok.start[0]):
                 continue
             start = _pos_to_offset(offsets, tok.start[0], tok.start[1])
             end = _pos_to_offset(offsets, tok.end[0], tok.end[1])
@@ -193,7 +251,9 @@ def _scan_ts_spans(source: str) -> list[Span]:
             i += 2
             while i < n and source[i] != "\n":
                 i += 1
-            spans.append(Span(start=start, end=i, kind="line", text=source[start:i]))
+            text = source[start:i]
+            if not _is_preserved_comment(text, ".ts"):
+                spans.append(Span(start=start, end=i, kind="line", text=text))
             continue
 
         if ch == "/" and nxt == "*":
@@ -202,7 +262,9 @@ def _scan_ts_spans(source: str) -> list[Span]:
             while i + 1 < n and not (source[i] == "*" and source[i + 1] == "/"):
                 i += 1
             end = min(n, i + 2)
-            spans.append(Span(start=start, end=end, kind="block", text=source[start:end]))
+            text = source[start:end]
+            if not _is_preserved_comment(text, ".ts"):
+                spans.append(Span(start=start, end=end, kind="block", text=text))
             i = end
             continue
 
@@ -274,7 +336,9 @@ def _scan_css_spans(source: str) -> list[Span]:
             while i + 1 < n and not (source[i] == "*" and source[i + 1] == "/"):
                 i += 1
             end = min(n, i + 2)
-            spans.append(Span(start=start, end=end, kind="block", text=source[start:end]))
+            text = source[start:end]
+            if not _is_preserved_comment(text, ".css"):
+                spans.append(Span(start=start, end=end, kind="block", text=text))
             i = end
             continue
 
@@ -359,7 +423,7 @@ def _count_anchor_occurrence(lines: list[str], target_idx: int, anchor: str) -> 
             count += 1
     return count
 
-def harvest_comments(source: str, ext: str) -> list[dict]:
+def harvest_comments(source: str, ext: str) -> list[CommentEntry]:
     spans = scan_comments(source, ext)
     if not spans:
         return []
@@ -367,7 +431,7 @@ def harvest_comments(source: str, ext: str) -> list[dict]:
     stripped_source = strip_comments(source, ext)
     stripped_lines = stripped_source.splitlines()
 
-    entries: list[dict] = []
+    entries: list[CommentEntry] = []
     for span in spans:
         line_start = source.rfind("\n", 0, span.start) + 1
         line_end = source.find("\n", span.end)
@@ -469,7 +533,7 @@ def _find_anchor_line(lines: list[str], anchor: str, occurrence: int) -> int | N
 def _norm_text(text: str) -> str:
     return "\n".join(line.rstrip() for line in text.strip().splitlines())
 
-def apply_comments(source: str, ext: str, entries: list[dict]) -> tuple[str, list[str]]:
+def apply_comments(source: str, ext: str, entries: list[CommentEntry]) -> tuple[str, list[str]]:
     if not entries:
         return source, []
 
@@ -571,21 +635,30 @@ def read_state(root: Path) -> str:
     if not state_path.exists():
         return "agent"
     data = json.loads(state_path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        return "agent"
     mode = data.get("mode", "agent")
-    return mode if mode in ("agent", "human") else "agent"
+    return mode if isinstance(mode, str) and mode in ("agent", "human") else "agent"
 
 def write_state(root: Path, mode: str) -> None:
     state_path = root / STATE_FILE
     state_path.parent.mkdir(parents=True, exist_ok=True)
     state_path.write_text(json.dumps({"mode": mode}, indent=2) + "\n", encoding="utf-8")
 
-def read_bank(root: Path) -> dict[str, list[dict]]:
+def read_bank(root: Path) -> dict[str, list[CommentEntry]]:
     bank_path = root / BANK_FILE
     if not bank_path.exists():
         return {}
-    return json.loads(bank_path.read_text(encoding="utf-8"))
+    raw = json.loads(bank_path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError(f"Expected object in {BANK_FILE}")
+    result: dict[str, list[CommentEntry]] = {}
+    for key, value in raw.items():
+        if isinstance(key, str) and isinstance(value, list):
+            result[key] = value
+    return result
 
-def write_bank(root: Path, bank: dict[str, list[dict]]) -> None:
+def write_bank(root: Path, bank: dict[str, list[CommentEntry]]) -> None:
     bank_path = root / BANK_FILE
     bank_path.parent.mkdir(parents=True, exist_ok=True)
     bank_path.write_text(json.dumps(bank, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -597,7 +670,7 @@ def switch_to_agent(root: Path) -> int:
     bank = read_bank(root)
 
     if current == "human":
-        harvested: dict[str, list[dict]] = {}
+        harvested: dict[str, list[CommentEntry]] = {}
         for path in files:
             rel = path.relative_to(root).as_posix()
             source = path.read_text(encoding="utf-8")
@@ -713,6 +786,84 @@ def print_status(root: Path) -> int:
     print(f"Total comments: live={total_live}, banked={total_bank}")
     return 0
 
+# Validate strip/restore round-trip and Python AST integrity purely in memory without touching disk.
+def verify_roundtrip(root: Path) -> int:
+    files = iter_tracked_files(root)
+    state = read_state(root)
+    bank = read_bank(root)
+    errors: list[str] = []
+
+    for path in files:
+        rel = path.relative_to(root).as_posix()
+        source = path.read_text(encoding="utf-8")
+        entries = bank.get(rel, [])
+        if path.suffix == ".py":
+            try:
+                ast.parse(source, filename=rel)
+            except SyntaxError as exc:
+                errors.append(f"{rel}: source syntax error: {exc}")
+                continue
+
+        if state == "human":
+            stripped = strip_comments(source, path.suffix)
+            if path.suffix == ".py":
+                try:
+                    ast.parse(stripped, filename=rel)
+                except SyntaxError as exc:
+                    errors.append(f"{rel}: stripped syntax error: {exc}")
+                    continue
+            if scan_comments(stripped, path.suffix):
+                errors.append(f"{rel}: unpreserved comment remained after strip")
+                continue
+            restored, unmatched = apply_comments(stripped, path.suffix, entries)
+            if unmatched:
+                errors.append(f"{rel}: unmatched anchor(s): {', '.join(unmatched)}")
+                continue
+            if path.suffix == ".py":
+                try:
+                    ast.parse(restored, filename=rel)
+                except SyntaxError as exc:
+                    errors.append(f"{rel}: restored syntax error: {exc}")
+                    continue
+            if strip_comments(restored, path.suffix) != stripped:
+                errors.append(f"{rel}: round-trip code mismatch after restore+strip")
+                continue
+            for entry in entries:
+                needle = _norm_text(entry.get("text", ""))
+                if needle and needle not in _norm_text(restored):
+                    errors.append(f"{rel}: missing comment after round-trip: {needle.splitlines()[0][:60]}")
+        else:
+            restored, unmatched = apply_comments(source, path.suffix, entries)
+            if unmatched:
+                errors.append(f"{rel}: unmatched anchor(s): {', '.join(unmatched)}")
+                continue
+            if path.suffix == ".py":
+                try:
+                    ast.parse(restored, filename=rel)
+                except SyntaxError as exc:
+                    errors.append(f"{rel}: restored syntax error: {exc}")
+                    continue
+            restripped = strip_comments(restored, path.suffix)
+            if scan_comments(restripped, path.suffix):
+                errors.append(f"{rel}: unpreserved comment remained after restore+strip")
+                continue
+            if restripped != source:
+                errors.append(f"{rel}: round-trip code mismatch after restore+strip")
+                continue
+            for entry in entries:
+                needle = _norm_text(entry.get("text", ""))
+                if needle and needle not in _norm_text(restored):
+                    errors.append(f"{rel}: missing comment after round-trip: {needle.splitlines()[0][:60]}")
+
+    if errors:
+        print("Round-trip verification FAILED:")
+        for err in errors:
+            print(f"  - {err}")
+        return 1
+
+    print(f"Round-trip verification PASSED ({state}): {len(files)} tracked files verified.")
+    return 0
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="code_mode")
     parser.add_argument("--root", type=Path, default=ROOT)
@@ -721,6 +872,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("agent")
     sub.add_parser("human")
     sub.add_parser("status")
+    sub.add_parser("verify-roundtrip")
     check_parser = sub.add_parser("check")
     check_parser.add_argument("--mode", choices=("agent", "human"), required=True)
 
@@ -733,6 +885,8 @@ def main(argv: list[str] | None = None) -> int:
         return switch_to_human(root)
     if args.command == "status":
         return print_status(root)
+    if args.command == "verify-roundtrip":
+        return verify_roundtrip(root)
     if args.command == "check":
         return check_mode(root, args.mode)
     return 1
