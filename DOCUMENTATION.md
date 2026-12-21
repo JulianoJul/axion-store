@@ -230,7 +230,7 @@ cd web && npm run check && npm test && npm run build && npm run test:e2e
 ```
 
 Deployment targets:
-- **Cloudflare Workers Static Assets:** `wrangler.jsonc` serves `web/dist/` (deployed automatically via `.github/workflows/deploy-cloudflare.yml` when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets are configured).
+- **Cloudflare Workers Static Assets:** `web/cloudflare.config.ts` serves `web/dist/` (deployed automatically via `npx cf deploy ./dist` in `.github/workflows/deploy-cloudflare.yml` when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets are configured).
 - **Docker / Render:** Multi-stage `Dockerfile` builds `web/dist/`, installs Python dependencies via `uv`, seeds synthetic data on startup if absent, and runs `uvicorn` as a non-root user behind `/health`. `render.yaml` declares the Render web service blueprint.
 - **GitHub Releases:** Pushing a tag `v*` triggers `.github/workflows/release.yml`, which verifies tests/evals, builds artifacts, and publishes a release bundle (`axion_executive_report.xlsx` and `analytics_snapshot.json`).
 

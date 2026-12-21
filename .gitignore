@@ -21,6 +21,7 @@ web/dist/
 web/.vite/
 web/test-results/
 web/playwright-report/
+.cloudflare/
 
 # OS / editors
 .DS_Store

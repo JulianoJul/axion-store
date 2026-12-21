@@ -10,10 +10,12 @@
     "check": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "capture:media": "node scripts/capture-media.mjs"
+    "capture:media": "node scripts/capture-media.mjs",
+    "deploy": "npm run build && cf deploy ./dist"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "cf": "^1.2.0",
     "typescript": "^5.7.2",
     "vite": "^6.0.3",
     "vitest": "^2.1.8"

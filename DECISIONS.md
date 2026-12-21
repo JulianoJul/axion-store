@@ -61,3 +61,9 @@ Chronological record of architectural, tooling, and design decisions for Axion S
   - Add Playwright E2E tests (`web/tests/e2e/workbench.spec.ts`), automated visual proof capture (`web/scripts/capture-media.mjs` -> `docs/media/`), concise `AGENTS.md`, and `GOTCHAS.md`.
 - **Consequences:** Zero static typing blind spots across Python and TypeScript, non-destructive CI round-trip verification, explicit error handling in UI and MCP layers, and reproducible browser screenshots/GIF embedded in `README.md`.
 - **Date/Time:** 2026-12-20 15:18 UTC-4
+
+## ADR-010: Migrate Static Assets Deployment from Wrangler to Cloudflare CLI (`cf`)
+- **Context:** Cloudflare's official `cf` CLI supersedes Wrangler for new workflows, and `wrangler-action@v3` previously failed on asset-only `wrangler.jsonc` deploys. Using `@cloudflare/vite-plugin@2` would require upgrading Vite 6 to Vite 7/8 and Vitest 2, risking unnecessary churn across the Playwright preview and container builds.
+- **Decision:** Pin `cf` as a `devDependency` in `web/`, replace root `wrangler.jsonc` with typed `web/cloudflare.config.ts`, deploy the built Vite output in directory mode via `npx cf deploy ./dist`, add a non-credentialed `--dry-run` check to `CI`, and switch `.github/workflows/deploy-cloudflare.yml` to `cf` with `CF_SEND_TELEMETRY=false`.
+- **Consequences:** Zero Wrangler dependency, typed Cloudflare configuration colocated with `web/`, dry-run validation on every pull request, and full compatibility with Vite 6, Vitest 2, Playwright E2E, and the FastAPI `web/dist` runtime.
+- **Date/Time:** 2026-12-20 20:28 UTC-4
