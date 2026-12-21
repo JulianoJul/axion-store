@@ -1,23 +1,20 @@
 # Repository Instructions
 
-Read `DOCUMENTATION.md`, `DESIGN.md`, and `DECISIONS.md` before changing architecture, schemas, or UI.
+Read `DOCUMENTATION.md`, `GOTCHAS.md`, `DESIGN.md`, and `DECISIONS.md` before changing architecture, schemas, or UI.
 
-## Dual Comment Mode (Mandatory)
-- **Before editing code:** run `./scripts/mode.sh agent` (zero prose comments/docstrings in source).
-- **Before committing or handing off:** run `./scripts/mode.sh human` and `./scripts/mode.sh check --mode human`.
-- Never write comments directly into source files while in `agent` mode; add concise *why* notes to `.code-mode/human-comments.json`.
+## Workflow & Quality Gates
+- **Dual comment mode (mandatory):**
+  - Before editing code: `./scripts/mode.sh agent` (strips prose comments/docstrings while preserving shebangs, license headers, linter/type directives, and `SAFETY:`/`INVARIANT:`/`shortcut:` markers).
+  - Never write prose comments directly in source files while in `agent` mode; add concise *why* notes to `.code-mode/human-comments.json`.
+  - Before committing or handing off: `./scripts/mode.sh human && ./scripts/mode.sh check --mode human && ./scripts/mode.sh verify-roundtrip`.
+- **Fail-fast engineering:** No `any`, no `@ts-ignore`/`# type: ignore`/`# noqa`/`eslint-disable` shortcuts, no empty `catch` blocks, and no silent fallbacks that hide broken contracts.
+- **Anti-slop UI:** Zero em dashes (`—` / U+2014) in `web/index.html`, `web/src/`, and docs; reuse verified `.webp` assets in `web/public/img/`; all seeded data is synthetic (`@example.test`).
+- **Model routing:** Simple/triage -> `Gemini Helium (High/XHigh)`; standard features/tests/docs -> `Gemini Neon (Medium)`; complex architecture/debugging/evals -> `Gemini Neon (High)`.
+- **Lockfiles & tooling:** Preserve `uv.lock` and `web/package-lock.json`. Prefer `rtk` when available for verbose `git`, `pytest`, and `ruff` output.
 
-## Model Routing
-- **Simple / triage / formatting:** `Gemini Helium (High)` or `Gemini Helium (XHigh)`.
-- **Standard features / tests / docs:** `Gemini Neon (Medium)`.
-- **Complex architecture / debugging / evals:** `Gemini Neon (High)`.
-
-## Conventions & Verification
-- Python >=3.12 (`uv`), FastAPI, Pydantic v2, SQLite WAL, OpenPyXL. Web: Vite + strict TypeScript + semantic CSS.
-- Preserve `uv.lock`, `web/package-lock.json`, and zero em dashes (`—`) in `web/index.html` and `web/src/`.
-- Never fabricate metrics, customer data, or screenshots; all seeded data is synthetic (`@example.test`).
-- Prefer `rtk` when available for verbose `git`, `pytest`, and `ruff` output.
-- Verify changes with:
-  - `./scripts/mode.sh check --mode agent` (while editing) and `--mode human` (before commit)
-  - `uv run ruff check . && uv run pytest -v && uv run axion eval`
-  - `cd web && npm run check && npm run test && npm run build`
+## Key Commands
+- Python: `uv run mypy src scripts && uv run ruff check . && uv run pytest -v && uv run axion eval`
+- Web: `cd web && npm run check && npm run test && npm run build && npm run test:e2e`
+- Media proof: `cd web && npm run capture:media`
+- Mode engine: `./scripts/mode.sh status|agent|human|check|verify-roundtrip`
+- Demo: `uv run axion seed --reset && uv run axion export && uv run axion serve --host 127.0.0.1 --port 8000`

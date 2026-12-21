@@ -1,10 +1,11 @@
-# Axion Store v2.0 Complete Technical Documentation
+# Axion Store v2.1 Complete Technical Documentation
 
-Single unified technical reference for **Axion Store v2.0**, designed so both human reviewers and AI coding agents can read and update the entire system from one place.
+Single unified technical reference for **Axion Store v2.1**, designed so both human reviewers and AI coding agents can read and update the entire system from one place.
 
 - **Repository:** `https://github.com/JulianoJul/axion-store`
-- **Target Live Demo:** `https://axion-store.julianocardona.workers.dev`
+- **Live Demo:** `https://axion-store.julianocardona.workers.dev`
 - **Architecture History:** See [`DECISIONS.md`](./DECISIONS.md)
+- **Operational Gotchas:** See [`GOTCHAS.md`](./GOTCHAS.md)
 - **Visual System:** See [`DESIGN.md`](./DESIGN.md)
 - **Agent Contract:** See [`AGENTS.md`](./AGENTS.md)
 
@@ -12,12 +13,12 @@ Single unified technical reference for **Axion Store v2.0**, designed so both hu
 
 ## 1. System Architecture
 
-Axion Store v2.0 replaces the legacy 150 KB Flask/Jinja2 monolith (`app.py`) with a modular Python data-operations engine, a FastAPI backend, a zero-dependency read-only MCP server, deterministic data-quality evals, and an editorial-technical TypeScript web workbench.
+Axion Store v2.1 is a modular Python data-operations engine with a FastAPI backend, zero-dependency read-only MCP server, deterministic data-quality evals, Playwright E2E suite, and an editorial-technical TypeScript web workbench.
 
 ```text
 axion-store/
 ├── src/axion/
-│   ├── __init__.py            # Package version (2.0.0)
+│   ├── __init__.py            # Package version (2.1.0)
 │   ├── config.py              # Environment-backed Settings dataclass
 │   ├── db.py                  # SQLite WAL connection factory, schema DDL, transactions
 │   ├── schemas.py             # Strict Pydantic v2 data & API contracts
@@ -32,19 +33,25 @@ axion-store/
 │       └── evals.py           # 8 deterministic reconciliation & quality evaluations
 ├── web/                       # Vite + strict TypeScript + semantic CSS workbench
 │   ├── index.html             # Accessible landmarks, skip link, native <dialog>
+│   ├── playwright.config.ts   # Chromium E2E configuration (static preview server)
+│   ├── scripts/capture-media.mjs # Automated screenshot/GIF generator -> docs/media/
+│   ├── tests/e2e/             # Playwright end-to-end tests
 │   ├── public/img/            # Preserved verified .webp product photos & logo.webp
 │   ├── public/data/           # Generated analytics_snapshot.json for static hosting
 │   └── src/
 │       ├── styles/            # tokens.css (Light & Dark WCAG AA) + app.css
 │       ├── types.ts           # Strict TypeScript interfaces matching Pydantic models
+│       ├── i18n.ts            # Bilingual EN/ES UI dictionaries and lookup helper
 │       ├── cleaner.ts         # Browser-side RFC-4180 CSV cleaner (mirrors Python engine)
 │       ├── csv.ts             # RFC-4180 serializer and download helper
 │       ├── charts.ts          # Keyboard-accessible inline SVG bar chart & category ledger
-│       ├── main.ts            # Dual-runtime controller (Live FastAPI or Static Snapshot)
-│       └── cleaner.test.ts    # Vitest unit tests
+│       ├── main.ts            # Dual-runtime controller with discriminated ViewState union
+│       ├── cleaner.test.ts    # Vitest cleaner/CSV unit tests
+│       └── i18n.test.ts       # Vitest EN/ES key parity and zero-em-dash tests
+├── docs/media/                # Automated Playwright screenshots and workflow GIF
 ├── scripts/
 │   ├── code_mode.py           # Lossless AST/lexer dual comment-mode switcher
-│   └── mode.sh                # Wrapper script (`./scripts/mode.sh agent|human|status|check`)
+│   └── mode.sh                # Wrapper (`agent|human|status|check|verify-roundtrip`)
 ├── .code-mode/
 │   ├── state.json             # Active mode ("agent" or "human")
 │   └── human-comments.json    # Anchored human-review comments & docstrings
@@ -163,7 +170,7 @@ Example client configuration snippet:
 
 Prevents AI agents from trusting stale or misleading prose comments instead of reading source code, while keeping GitHub commits readable for human reviewers.
 
-- **`agent` mode (for AI editing):** Strips prose comments and docstrings across `src/`, `web/src/`, `tests/`, and `scripts/` (`.py` via `tokenize` + `ast`, preserving line-1 shebangs and string literals; `.ts` via state-machine lexer preserving strings, template literals, and regexes; `.css` via `/* ... */`-only lexer preserving `#` hex colors and ID selectors).
+- **`agent` mode (for AI editing):** Strips prose comments and docstrings across `src/`, `web/src/`, `tests/`, and `scripts/` (`.py` via `tokenize` + `ast`; `.ts` via state-machine lexer preserving strings, template literals, and regexes; `.css` via `/* ... */`-only lexer preserving `#` hex colors and ID selectors). Preserves line-1 shebangs, license headers (`SPDX-License-Identifier:`, `Copyright`), linter/type/compiler directives (`# type: ignore`, `# noqa`, `# pyright:`, `# pragma:`, `// @ts-expect-error`, `// @ts-ignore`, `/// <reference`, `/* eslint-disable`, `/* c8 ignore`), and critical invariant markers (`SAFETY:`, `INVARIANT:`, `shortcut:`).
 - **`human` mode (for review & GitHub):** Restores concise *why* comments from `.code-mode/human-comments.json` using deterministic anchor matching (idempotent; repeated runs do not duplicate comments).
 
 Commands:
@@ -174,6 +181,7 @@ Commands:
 ./scripts/mode.sh check --mode agent
 ./scripts/mode.sh human
 ./scripts/mode.sh check --mode human
+./scripts/mode.sh verify-roundtrip
 ```
 
 Always switch to `agent` before editing source code, run `check --mode agent` + tests, then switch to `human` and run `check --mode human` before committing or pushing.
@@ -213,10 +221,12 @@ Local verification sequence:
 
 ```bash
 ./scripts/mode.sh check --mode human
+./scripts/mode.sh verify-roundtrip
+uv run mypy src scripts
 uv run ruff check .
 uv run pytest -v
 uv run axion eval
-cd web && npm run check && npm run test && npm run build
+cd web && npm run check && npm test && npm run build && npm run test:e2e
 ```
 
 Deployment targets:
@@ -228,7 +238,7 @@ Deployment targets:
 
 ## 12. Optional Sync Notes for Portfolio & CV (Not Auto-Modified)
 
-Once you review and push v2.0 to GitHub, consider updating these external files in `/home/user/Documentos/projects/cv/`:
+Once you review and push v2.1 to GitHub, consider updating these external files in `/home/user/Documentos/projects/cv/`:
 - `portfolio/src/data/projects/axion-store.yaml`: update stack tags from `[Python, Flask, SQLAlchemy, SQLite, Docker]` to `[Python, FastAPI, SQLite, TypeScript, MCP]`.
 - `portfolio/src/content/case-studies/axion-store-data.mdx` and `axion-store-automation.mdx`: highlight the CSV/XLSX quarantine workbench, formatted Excel export, deterministic evals, and dual comment-mode tooling.
 - `job-search-ops/cv_personal/cv.yaml`: add FastAPI, Pydantic v2, OpenPyXL, MCP, and evals under the `axion_store` project entry if targeting Applied AI / Data Automation roles.

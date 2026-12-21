@@ -2,6 +2,24 @@
 
 All notable changes to Axion Store are documented in this file.
 
+## [2.1.0] - 2026-12-20
+
+### Added
+- `scripts/code_mode.py`: preserve shebangs, license headers, linter/type/compiler directives, and `SAFETY:`/`INVARIANT:`/`shortcut:` markers in `agent` mode; add non-mutating `verify-roundtrip` subcommand.
+- Strict `mypy` configuration in `pyproject.toml` (`disallow_untyped_defs = true`, `check_untyped_defs = true`, `warn_unused_ignores = true`).
+- Playwright E2E suite (`web/tests/e2e/workbench.spec.ts`) covering static boot, theme/language persistence, SVG chart keyboard readout, catalog filtering/sorting/dialog focus restoration, RFM cohort tabs, CSV cleaning `12/6/2/4` downloads, and responsive overflow checks.
+- Automated visual media capture script (`web/scripts/capture-media.mjs`) producing `docs/media/overview-light.png`, `pipeline-workbench.png`, `dark-mode.png`, and `workbench-flow.gif`.
+- `GOTCHAS.md` documenting repository-specific operational constraints.
+
+### Changed
+- Fixed `AUTO_SEED_DEMO=0` in `src/axion/api/app.py` to initialize an empty SQLite schema rather than seeding synthetic rows.
+- Added structured error context (`operation`, `tool`, `error`) to `src/axion/mcp_server.py`.
+- Enabled `noUncheckedIndexedAccess` and `verbatimModuleSyntax` in `web/tsconfig.json`.
+- Refactored `web/src/main.ts` to an explicit discriminated `ViewState` union (`loading` | `error` | `ready`) and replaced silent returns in `refreshLiveSnapshot()` with explicit errors.
+- Fixed theme persistence initialization order in `web/src/main.ts` (`initTheme()` before `initLocale()`) caught by Playwright E2E so saved dark theme is not overwritten on reload.
+- Streamlined `AGENTS.md` and updated `DECISIONS.md` to `Context -> Decision -> Consequences -> Date/Time` format.
+- Updated `.github/workflows/ci.yml` to run `mypy`, `verify-roundtrip`, and Playwright Chromium E2E tests.
+
 ## [2.0.0] - 2026-12-19
 
 ### Added
